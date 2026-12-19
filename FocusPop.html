@@ -345,34 +345,52 @@
   .mini-grid { display: grid; gap: 3px; background: #f1f5f9; padding: 5px; border-radius: 12px; border: 1.5px solid var(--border); }
 
   /* Display Settings Swatches & Font Controls */
-  .theme-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .swatch-btn {
-    height: 44px; border-radius: 12px; border: 2px solid var(--border);
-    cursor: pointer; display: flex; align-items: flex-end; justify-content: center;
-    padding-bottom: 4px; font-size: 0.68rem; font-weight: 800; color: var(--text);
-    box-shadow: var(--shadow-sm); transition: transform 0.1s, border-color 0.15s;
+  .sheet-card { padding: 10px 12px 14px; gap: 6px; }
+  .disp-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 8px; border-radius: 12px;
+    background: #f8fafc; border: 1.5px solid var(--border);
   }
-  .swatch-btn.active { border-color: var(--accent); transform: scale(1.03); box-shadow: 0 0 0 2px #c7d2fe; }
+  .disp-lbl { font-size: 0.72rem; font-weight: 900; color: var(--muted); white-space: nowrap; min-width: 64px; }
+  .theme-swatches, .btn-color-row { display: flex; align-items: center; gap: 5px; flex: 1; justify-content: flex-end; }
+  .swatch-btn, .btn-swatch {
+    width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid rgba(15, 23, 42, 0.16);
+    cursor: pointer; position: relative; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-sm); transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .swatch-btn.active, .btn-swatch.active {
+    border-color: #0f172a; transform: scale(1.08);
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--accent);
+  }
+  .swatch-btn.active::after {
+    content: '✓'; color: #0f172a; font-weight: 900; font-size: 0.75rem;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  }
+  .btn-swatch.active::after {
+    content: '✓'; color: #fff; font-weight: 900; font-size: 0.75rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
   .font-ctrl-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    background: #f8fafc; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 5px; flex: 1; justify-content: flex-end;
+  }
+  .font-val-pill {
+    min-width: 44px; text-align: center;
+    font-weight: 900; font-size: 0.76rem;
+    padding: 3px 5px; border-radius: 7px;
+    background: #eef2ff; color: var(--accent-dark);
+    border: 1px solid #c7d2fe;
   }
 
   /* Day / Night & Button Color Controls */
-  .mode-toggle-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mode-toggle-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .mode-btn {
-    padding: 9px 10px; border-radius: 12px; border: 2px solid var(--border);
-    background: var(--card); color: var(--text); font-weight: 800; font-size: 0.78rem;
-    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
-    transition: transform 0.1s, border-color 0.15s;
+    padding: 5px 8px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--text); font-weight: 800; font-size: 0.74rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
   }
-  .mode-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25); }
-  .btn-color-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .btn-swatch {
-    height: 34px; border-radius: 10px; border: 2px solid transparent;
-    cursor: pointer; transition: transform 0.1s, box-shadow 0.15s;
-  }
-  .btn-swatch.active { border-color: var(--text); transform: scale(1.06); box-shadow: 0 0 0 2px var(--card); }
+  .mode-btn.active { border-color: var(--accent); background: #eef2ff; color: #312e81; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22); }
   #app:not(.night) .tile-btn {
     background: var(--tile-bg, #f8fafc);
     border-color: var(--tile-border, #e2e8f0);
@@ -397,11 +415,28 @@
   #app.night .card,
   #app.night .stat-box,
   #app.night .cat-pill,
-  #app.night .font-ctrl-row,
+  #app.night .disp-row,
   #app.night .mode-btn {
     background: #1e293b;
     border-color: #334155;
     color: #f1f5f9;
+  }
+  #app.night .mode-btn.active {
+    background: rgba(99, 102, 241, 0.28);
+    border-color: #818cf8;
+    color: #e0e7ff;
+  }
+  #app.night .font-val-pill {
+    background: rgba(99, 102, 241, 0.24);
+    border-color: #6366f1;
+    color: #e0e7ff;
+  }
+  #app.night .swatch-btn {
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  #app.night .swatch-btn.active {
+    border-color: #fff;
+    box-shadow: 0 0 0 2.5px #0f172a, 0 0 0 5px #a5b4fc;
   }
   #app.night .cat-pill.active { background: #f8fafc; color: #0f172a; border-color: #f8fafc; }
   #app.night .nav-btn.active { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; }
@@ -2086,30 +2121,32 @@ function showDisplaySettingsSheet() {
   bd.innerHTML = `
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <div style="font-weight:900;font-size:1.05rem;color:var(--text)">Display Settings</div>
-      <div class="sub-hint" style="text-align:left">Layout Mode</div>
       <div class="mode-toggle-row">
         <button class="mode-btn ${!state.nightMode ? 'active' : ''}" id="modeDay">☀️ Day</button>
         <button class="mode-btn ${state.nightMode ? 'active' : ''}" id="modeNight">🌙 Night</button>
       </div>
-      <div class="sub-hint" style="text-align:left;margin-top:2px">Button Color</div>
-      <div class="btn-color-row">
-      <div class="sub-hint" style="text-align:left;margin-top:2px">Tile Color</div>
-      <div class="btn-color-row">
-        ${BUTTON_COLORS.map(c => `<button class="btn-swatch ${state.btnColor === c.id ? 'active' : ''}" data-btncol="${c.id}" style="background:${c.grad}" title="${c.name}" aria-label="${c.name}"></button>`).join('')}
+      <div class="disp-row">
+        <span class="disp-lbl">Tile Color</span>
+        <div class="btn-color-row">
+          ${BUTTON_COLORS.map(c => `<button class="btn-swatch ${state.btnColor === c.id ? 'active' : ''}" data-btncol="${c.id}" style="background:${c.grad}" title="${c.name}" aria-label="${c.name}"></button>`).join('')}
+        </div>
       </div>
-      <div class="sub-hint" style="text-align:left;margin-top:2px">Background Color</div>
-      <div class="theme-swatches">
-        ${BG_THEMES.map(t => `<button class="swatch-btn ${state.theme === t.id ? 'active' : ''}" data-theme="${t.id}" style="background:${t.app}">${t.name}</button>`).join('')}
+      <div class="disp-row">
+        <span class="disp-lbl">Background</span>
+        <div class="theme-swatches">
+          ${BG_THEMES.map(t => `<button class="swatch-btn ${state.theme === t.id ? 'active' : ''}" data-theme="${t.id}" style="background:${t.app}" title="${t.name}" aria-label="${t.name}"></button>`).join('')}
+        </div>
       </div>
-      <div class="sub-hint" style="text-align:left;margin-top:4px">Font Size</div>
-      <div class="font-ctrl-row">
-        <button class="btn btn-soft btn-sm" id="fontDec">A−</button>
-        <div style="font-weight:900;font-size:0.95rem" id="fontVal">${state.fontScale || 100}%</div>
-        <button class="btn btn-soft btn-sm" id="fontInc">A+</button>
-        <button class="btn btn-soft btn-sm" id="fontReset">Reset</button>
+      <div class="disp-row">
+        <span class="disp-lbl">Font</span>
+        <div class="font-ctrl-row">
+          <button class="btn btn-soft btn-sm" id="fontDec">A−</button>
+          <div class="font-val-pill" id="fontVal">${state.fontScale || 100}%</div>
+          <button class="btn btn-soft btn-sm" id="fontInc">A+</button>
+          <button class="btn btn-soft btn-sm" id="fontReset">100%</button>
+        </div>
       </div>
-      <button class="btn btn-primary" id="dispClose" style="margin-top:4px">Done</button>
+      <button class="btn btn-primary" id="dispClose" style="padding:7px 12px;font-size:0.8rem">Done</button>
     </div>
   `;
   bd.onclick = e => { if (e.target === bd) bd.remove(); };
