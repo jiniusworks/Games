@@ -365,6 +365,16 @@
     cursor: pointer; transition: transform 0.1s, box-shadow 0.15s;
   }
   .btn-swatch.active { border-color: var(--text); transform: scale(1.06); box-shadow: 0 0 0 2px var(--card); }
+  #app:not(.night) .tile-btn {
+    background: var(--tile-bg, #f8fafc);
+    border-color: var(--tile-border, #e2e8f0);
+    color: var(--tile-text, var(--text));
+  }
+  #app.night .tile-btn {
+    background: var(--tile-night-bg, #0f172a);
+    border-color: var(--tile-night-border, #334155);
+    color: var(--tile-night-text, #f1f5f9);
+  }
 
   /* Night Mode Overrides */
   #app.night header, #app.night nav.bottom-nav {
@@ -391,7 +401,7 @@
   #app.night .info-dot-btn { background: #0f172a; border-color: #475569; color: #cbd5e1; }
   #app.night .btn-soft { background: #334155; color: #f8fafc; border-color: #475569; }
   #app.night .overlay { background: rgba(15, 23, 42, 0.94); color: #f8fafc; }
-  #app.night .tile-btn, #app.night .keypad button { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+  #app.night .keypad button { background: #0f172a; border-color: #334155; color: #f1f5f9; }
   #app.night .bar-bg, #app.night .progress-wrap { background: #334155; }
   #app.night .skill-badge { background: rgba(99, 102, 241, 0.24); color: #c7d2fe; }
 </style>
@@ -471,12 +481,12 @@ const BG_THEMES = [
   { id: 'sun', name: 'Cream', app: 'linear-gradient(180deg, #fefce8 0%, #fef9c3 100%)', outer: 'linear-gradient(135deg, #fde68a 0%, #fed7aa 100%)' }
 ];
 const BUTTON_COLORS = [
-  { id: 'indigo', name: 'Indigo', hex: '#6366f1', dark: '#4f46e5', grad: 'linear-gradient(135deg, #6366f1, #8b5cf6)' },
-  { id: 'rose', name: 'Rose', hex: '#f43f5e', dark: '#e11d48', grad: 'linear-gradient(135deg, #f43f5e, #fb7185)' },
-  { id: 'emerald', name: 'Emerald', hex: '#10b981', dark: '#059669', grad: 'linear-gradient(135deg, #10b981, #34d399)' },
-  { id: 'sky', name: 'Sky', hex: '#0ea5e9', dark: '#0284c7', grad: 'linear-gradient(135deg, #0ea5e9, #38bdf8)' },
-  { id: 'amber', name: 'Amber', hex: '#f59e0b', dark: '#d97706', grad: 'linear-gradient(135deg, #f59e0b, #fbbf24)' },
-  { id: 'pink', name: 'Pink', hex: '#ec4899', dark: '#db2777', grad: 'linear-gradient(135deg, #ec4899, #f472b6)' }
+  { id: 'indigo', name: 'Indigo', hex: '#6366f1', dark: '#4f46e5', grad: 'linear-gradient(135deg, #6366f1, #8b5cf6)', tileBg: '#eef2ff', tileBorder: '#c7d2fe', tileText: '#312e81', nightBg: '#1e1b4b', nightBorder: '#4338ca', nightText: '#e0e7ff' },
+  { id: 'rose', name: 'Rose', hex: '#f43f5e', dark: '#e11d48', grad: 'linear-gradient(135deg, #f43f5e, #fb7185)', tileBg: '#fff1f2', tileBorder: '#fecdd3', tileText: '#881337', nightBg: '#4c0519', nightBorder: '#be123c', nightText: '#ffe4e6' },
+  { id: 'emerald', name: 'Emerald', hex: '#10b981', dark: '#059669', grad: 'linear-gradient(135deg, #10b981, #34d399)', tileBg: '#ecfdf5', tileBorder: '#a7f3d0', tileText: '#064e3b', nightBg: '#022c22', nightBorder: '#047857', nightText: '#d1fae5' },
+  { id: 'sky', name: 'Sky', hex: '#0ea5e9', dark: '#0284c7', grad: 'linear-gradient(135deg, #0ea5e9, #38bdf8)', tileBg: '#f0f9ff', tileBorder: '#bae6fd', tileText: '#0c4a6e', nightBg: '#082f49', nightBorder: '#0369a1', nightText: '#e0f2fe' },
+  { id: 'amber', name: 'Amber', hex: '#f59e0b', dark: '#d97706', grad: 'linear-gradient(135deg, #f59e0b, #fbbf24)', tileBg: '#fffbeb', tileBorder: '#fde68a', tileText: '#78350f', nightBg: '#451a03', nightBorder: '#b45309', nightText: '#fef3c7' },
+  { id: 'pink', name: 'Pink', hex: '#ec4899', dark: '#db2777', grad: 'linear-gradient(135deg, #ec4899, #f472b6)', tileBg: '#fdf2f8', tileBorder: '#fbcfe8', tileText: '#831843', nightBg: '#500724', nightBorder: '#be185d', nightText: '#fce7f3' }
 ];
 function applyDisplaySettings() {
   const isNight = Boolean(state.nightMode);
@@ -496,13 +506,12 @@ function applyDisplaySettings() {
   const bc = BUTTON_COLORS.find(x => x.id === state.btnColor) || BUTTON_COLORS[0];
   document.documentElement.style.setProperty('--accent', bc.hex);
   document.documentElement.style.setProperty('--accent-dark', bc.dark);
-  let btnStyle = document.getElementById('customBtnColorStyle');
-  if (!btnStyle) {
-    btnStyle = document.createElement('style');
-    btnStyle.id = 'customBtnColorStyle';
-    document.head.appendChild(btnStyle);
-  }
-  btnStyle.textContent = `.btn-primary { background: ${bc.grad} !important; }`;
+  document.documentElement.style.setProperty('--tile-bg', bc.tileBg);
+  document.documentElement.style.setProperty('--tile-border', bc.tileBorder);
+  document.documentElement.style.setProperty('--tile-text', bc.tileText);
+  document.documentElement.style.setProperty('--tile-night-bg', bc.nightBg);
+  document.documentElement.style.setProperty('--tile-night-border', bc.nightBorder);
+  document.documentElement.style.setProperty('--tile-night-text', bc.nightText);
 
   const scale = Math.min(130, Math.max(85, Number(state.fontScale) || 100));
   document.documentElement.style.fontSize = `${scale}%`;
@@ -2077,6 +2086,8 @@ function showDisplaySettingsSheet() {
         <button class="mode-btn ${state.nightMode ? 'active' : ''}" id="modeNight">🌙 Night</button>
       </div>
       <div class="sub-hint" style="text-align:left;margin-top:2px">Button Color</div>
+      <div class="btn-color-row">
+      <div class="sub-hint" style="text-align:left;margin-top:2px">Tile Color</div>
       <div class="btn-color-row">
         ${BUTTON_COLORS.map(c => `<button class="btn-swatch ${state.btnColor === c.id ? 'active' : ''}" data-btncol="${c.id}" style="background:${c.grad}" title="${c.name}" aria-label="${c.name}"></button>`).join('')}
       </div>
