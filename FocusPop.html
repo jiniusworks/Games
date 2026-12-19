@@ -145,6 +145,14 @@
     position: relative;
   }
   .game-card:active { transform: scale(0.94); }
+  #app:not(.night) .game-card {
+    background: var(--tile-bg, #ffffff);
+    border-color: var(--tile-border, var(--border));
+  }
+  #app.night .game-card {
+    background: var(--tile-night-bg, #1e293b);
+    border-color: var(--tile-night-border, #334155);
+  }
   .game-icon {
     width: 34px; height: 34px; border-radius: 11px;
     display: flex; align-items: center; justify-content: center;
@@ -382,7 +390,6 @@
     border-color: #334155;
   }
   #app.night .icon-btn,
-  #app.night .game-card,
   #app.night .game-info-banner,
   #app.night .sheet-card,
   #app.night .lvl-btn,
