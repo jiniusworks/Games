@@ -349,6 +349,51 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     background: #f8fafc; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--border);
   }
+
+  /* Day / Night & Button Color Controls */
+  .mode-toggle-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mode-btn {
+    padding: 9px 10px; border-radius: 12px; border: 2px solid var(--border);
+    background: var(--card); color: var(--text); font-weight: 800; font-size: 0.78rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.1s, border-color 0.15s;
+  }
+  .mode-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25); }
+  .btn-color-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .btn-swatch {
+    height: 34px; border-radius: 10px; border: 2px solid transparent;
+    cursor: pointer; transition: transform 0.1s, box-shadow 0.15s;
+  }
+  .btn-swatch.active { border-color: var(--text); transform: scale(1.06); box-shadow: 0 0 0 2px var(--card); }
+
+  /* Night Mode Overrides */
+  #app.night header, #app.night nav.bottom-nav {
+    background: rgba(15, 23, 42, 0.94);
+    border-color: #334155;
+  }
+  #app.night .icon-btn,
+  #app.night .game-card,
+  #app.night .game-info-banner,
+  #app.night .sheet-card,
+  #app.night .lvl-btn,
+  #app.night .play-area,
+  #app.night .card,
+  #app.night .stat-box,
+  #app.night .cat-pill,
+  #app.night .font-ctrl-row,
+  #app.night .mode-btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+  }
+  #app.night .cat-pill.active { background: #f8fafc; color: #0f172a; border-color: #f8fafc; }
+  #app.night .nav-btn.active { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; }
+  #app.night .info-dot-btn { background: #0f172a; border-color: #475569; color: #cbd5e1; }
+  #app.night .btn-soft { background: #334155; color: #f8fafc; border-color: #475569; }
+  #app.night .overlay { background: rgba(15, 23, 42, 0.94); color: #f8fafc; }
+  #app.night .tile-btn, #app.night .keypad button { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+  #app.night .bar-bg, #app.night .progress-wrap { background: #334155; }
+  #app.night .skill-badge { background: rgba(99, 102, 241, 0.24); color: #c7d2fe; }
 </style>
 </head>
 <body>
@@ -409,6 +454,8 @@ function defaultState() {
     lastPlayDate: todayStr(),
     sound: true,
     theme: 'default',
+    nightMode: false,
+    btnColor: 'indigo',
     fontScale: 100,
     dailyDate: todayStr(),
     dailyGames: [],
@@ -423,10 +470,40 @@ const BG_THEMES = [
   { id: 'lavender', name: 'Lilac', app: 'linear-gradient(180deg, #f5f3ff 0%, #ede9fe 100%)', outer: 'linear-gradient(135deg, #ddd6fe 0%, #fbcfe8 100%)' },
   { id: 'sun', name: 'Cream', app: 'linear-gradient(180deg, #fefce8 0%, #fef9c3 100%)', outer: 'linear-gradient(135deg, #fde68a 0%, #fed7aa 100%)' }
 ];
+const BUTTON_COLORS = [
+  { id: 'indigo', name: 'Indigo', hex: '#6366f1', dark: '#4f46e5', grad: 'linear-gradient(135deg, #6366f1, #8b5cf6)' },
+  { id: 'rose', name: 'Rose', hex: '#f43f5e', dark: '#e11d48', grad: 'linear-gradient(135deg, #f43f5e, #fb7185)' },
+  { id: 'emerald', name: 'Emerald', hex: '#10b981', dark: '#059669', grad: 'linear-gradient(135deg, #10b981, #34d399)' },
+  { id: 'sky', name: 'Sky', hex: '#0ea5e9', dark: '#0284c7', grad: 'linear-gradient(135deg, #0ea5e9, #38bdf8)' },
+  { id: 'amber', name: 'Amber', hex: '#f59e0b', dark: '#d97706', grad: 'linear-gradient(135deg, #f59e0b, #fbbf24)' },
+  { id: 'pink', name: 'Pink', hex: '#ec4899', dark: '#db2777', grad: 'linear-gradient(135deg, #ec4899, #f472b6)' }
+];
 function applyDisplaySettings() {
+  const isNight = Boolean(state.nightMode);
+  const appEl = document.getElementById('app');
+  if (appEl) appEl.classList.toggle('night', isNight);
+
   const t = BG_THEMES.find(x => x.id === state.theme) || BG_THEMES[0];
-  document.documentElement.style.setProperty('--app-bg', t.app);
-  document.documentElement.style.setProperty('--outer-bg', t.outer);
+  const nightApp = 'linear-gradient(180deg, #0f172a 0%, #111827 100%)';
+  const nightOuter = 'linear-gradient(135deg, #020617 0%, #1e1b4b 55%, #0f172a 100%)';
+  document.documentElement.style.setProperty('--app-bg', isNight ? nightApp : t.app);
+  document.documentElement.style.setProperty('--outer-bg', isNight ? nightOuter : t.outer);
+  document.documentElement.style.setProperty('--text', isNight ? '#f1f5f9' : '#1e293b');
+  document.documentElement.style.setProperty('--muted', isNight ? '#94a3b8' : '#64748b');
+  document.documentElement.style.setProperty('--border', isNight ? '#334155' : '#e2e8f0');
+  document.documentElement.style.setProperty('--card', isNight ? '#1e293b' : '#ffffff');
+
+  const bc = BUTTON_COLORS.find(x => x.id === state.btnColor) || BUTTON_COLORS[0];
+  document.documentElement.style.setProperty('--accent', bc.hex);
+  document.documentElement.style.setProperty('--accent-dark', bc.dark);
+  let btnStyle = document.getElementById('customBtnColorStyle');
+  if (!btnStyle) {
+    btnStyle = document.createElement('style');
+    btnStyle.id = 'customBtnColorStyle';
+    document.head.appendChild(btnStyle);
+  }
+  btnStyle.textContent = `.btn-primary { background: ${bc.grad} !important; }`;
+
   const scale = Math.min(130, Math.max(85, Number(state.fontScale) || 100));
   document.documentElement.style.fontSize = `${scale}%`;
 }
@@ -1994,7 +2071,16 @@ function showDisplaySettingsSheet() {
     <div class="sheet-card">
       <div class="sheet-handle"></div>
       <div style="font-weight:900;font-size:1.05rem;color:var(--text)">Display Settings</div>
-      <div class="sub-hint" style="text-align:left">Background Color</div>
+      <div class="sub-hint" style="text-align:left">Layout Mode</div>
+      <div class="mode-toggle-row">
+        <button class="mode-btn ${!state.nightMode ? 'active' : ''}" id="modeDay">☀️ Day</button>
+        <button class="mode-btn ${state.nightMode ? 'active' : ''}" id="modeNight">🌙 Night</button>
+      </div>
+      <div class="sub-hint" style="text-align:left;margin-top:2px">Button Color</div>
+      <div class="btn-color-row">
+        ${BUTTON_COLORS.map(c => `<button class="btn-swatch ${state.btnColor === c.id ? 'active' : ''}" data-btncol="${c.id}" style="background:${c.grad}" title="${c.name}" aria-label="${c.name}"></button>`).join('')}
+      </div>
+      <div class="sub-hint" style="text-align:left;margin-top:2px">Background Color</div>
       <div class="theme-swatches">
         ${BG_THEMES.map(t => `<button class="swatch-btn ${state.theme === t.id ? 'active' : ''}" data-theme="${t.id}" style="background:${t.app}">${t.name}</button>`).join('')}
       </div>
@@ -2010,6 +2096,23 @@ function showDisplaySettingsSheet() {
   `;
   bd.onclick = e => { if (e.target === bd) bd.remove(); };
   bd.querySelector('#dispClose').onclick = () => { sfxTap(); bd.remove(); };
+  const setMode = night => {
+    sfxTap();
+    state.nightMode = night;
+    applyDisplaySettings(); saveState();
+    bd.querySelector('#modeDay').classList.toggle('active', !night);
+    bd.querySelector('#modeNight').classList.toggle('active', night);
+  };
+  bd.querySelector('#modeDay').onclick = () => setMode(false);
+  bd.querySelector('#modeNight').onclick = () => setMode(true);
+  bd.querySelectorAll('.btn-swatch').forEach(btn => {
+    btn.onclick = () => {
+      sfxTap();
+      state.btnColor = btn.dataset.btncol;
+      applyDisplaySettings(); saveState();
+      bd.querySelectorAll('.btn-swatch').forEach(x => x.classList.toggle('active', x.dataset.btncol === state.btnColor));
+    };
+  });
   bd.querySelectorAll('.swatch-btn').forEach(btn => {
     btn.onclick = () => {
       sfxTap();
