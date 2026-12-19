@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FocusPop — Brain Training & Focus Games</title>
+<style>
+  :root {
+    --bg1: #fff1f2;
+    --bg2: #e0f2fe;
+    --bg3: #fef9c3;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #6366f1;
+    --accent-dark: #4f46e5;
+    --success: #10b981;
+    --danger: #f43f5e;
+    --warn: #f59e0b;
+    --focus: #f43f5e;
+    --memory: #8b5cf6;
+    --logic: #0ea5e9;
+    --speed: #f59e0b;
+    --spatial: #10b981;
+    --words: #ec4899;
+    --radius: 16px;
+    --shadow: 0 6px 20px -6px rgba(30, 41, 59, 0.12);
+    --shadow-sm: 0 2px 8px -2px rgba(30, 41, 59, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100dvh; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--outer-bg, linear-gradient(135deg, #c7d2fe 0%, #fbcfe8 50%, #fde68a 100%));
+    color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #app {
+    width: 100%; max-width: 480px; height: 100dvh;
+    background: var(--app-bg, linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%));
+    display: flex; flex-direction: column;
+    position: relative; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+  }
+  @media (min-width: 500px) {
+    #app { height: min(100dvh, 880px); border-radius: 28px; border: 3px solid rgba(255,255,255,0.85); }
+  }
+
+  /* Header - Compact */
+  header {
+    height: 48px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .hdr-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .logo {
+    display: flex; align-items: center; gap: 5px;
+    font-weight: 900; font-size: 1rem; letter-spacing: -0.4px;
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 0.92rem;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.1s ease, background 0.15s;
+  }
+  .icon-btn:active { transform: scale(0.9); }
+  .badge-row { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .pill-stat {
+    display: flex; align-items: center; gap: 3px;
+    background: #fef3c7; color: #92400e;
+    font-weight: 800; font-size: 0.7rem;
+    padding: 3px 7px; border-radius: 99px;
+    border: 1px solid #fde68a;
+  }
+  .pill-stat.streak { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
+
+  /* Main viewport */
+  main {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    padding: 8px 10px 10px;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  main.no-scroll { overflow: hidden; padding: 8px 10px; }
+  main::-webkit-scrollbar { width: 3px; }
+  main::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+  /* Bottom Nav - Compact */
+  nav.bottom-nav {
+    height: 54px; flex-shrink: 0;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-around;
+    padding: 0 6px 2px; z-index: 20;
+  }
+  .nav-btn {
+    flex: 1; height: 42px; border: none; background: transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px; cursor: pointer; border-radius: 12px;
+    color: var(--muted); font-weight: 800; font-size: 0.65rem;
+    transition: all 0.15s ease;
+  }
+  .nav-btn .ico { font-size: 1.15rem; line-height: 1; }
+  .nav-btn.active { color: var(--accent); background: #eef2ff; }
+  .nav-btn:active { transform: scale(0.94); }
+
+  /* Category Filter Pills - Compact */
+  .cat-bar {
+    display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px;
+    flex-shrink: 0; scrollbar-width: none;
+  }
+  .cat-bar::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    flex-shrink: 0; border: 1px solid var(--border); background: #fff;
+    padding: 4px 10px; border-radius: 99px; font-weight: 800; font-size: 0.69rem;
+    color: var(--muted); cursor: pointer; transition: all 0.15s;
+  }
+  .cat-pill.active {
+    background: var(--text); color: #fff; border-color: var(--text);
+  }
+
+  /* Compact 3-Column Games Grid */
+  .games-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+    padding-bottom: 8px;
+  }
+  .game-card {
+    background: #fff; border-radius: 14px; padding: 8px 6px 7px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px;
+    transition: transform 0.1s ease, border-color 0.15s;
+    position: relative;
+  }
+  .game-card:active { transform: scale(0.94); }
+  .game-icon {
+    width: 34px; height: 34px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; color: #fff;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+  .cat-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+  }
+  .info-dot-btn {
+    position: absolute; top: 4px; left: 4px;
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1px solid var(--border); background: #f8fafc;
+    color: var(--muted); font-size: 0.62rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 2; padding: 0;
+    transition: background 0.12s, color 0.12s;
+  }
+  .info-dot-btn:active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .game-info-banner {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 7px 10px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 3px;
+    box-shadow: var(--shadow-sm);
+  }
+  .skill-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
+    padding: 2px 7px; border-radius: 99px; width: fit-content;
+    background: #eef2ff; color: var(--accent-dark);
+  }
+  .game-info-text { font-size: 0.72rem; line-height: 1.3; color: var(--muted); font-weight: 600; }
+
+  /* Quick-Info Bottom Sheet Modal */
+  .sheet-backdrop {
+    position: absolute; inset: 0; background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(3px);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 50; animation: fadeIn 0.15s ease;
+  }
+  .sheet-card {
+    width: 100%; background: #fff;
+    border-radius: 24px 24px 0 0;
+    padding: 14px 16px 20px;
+    box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.18);
+    display: flex; flex-direction: column; gap: 10px;
+    animation: slideUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sheet-handle {
+    width: 38px; height: 4px; background: #cbd5e1; border-radius: 99px;
+    margin: 0 auto 2px;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .game-title { font-weight: 800; font-size: 0.69rem; line-height: 1.15; color: var(--text); min-height: 1.6em; display: flex; align-items: center; }
+  .game-stars { font-size: 0.62rem; font-weight: 800; color: #d97706; }
+
+  /* Game Shell */
+  .game-shell {
+    flex: 1; display: flex; flex-direction: column; height: 100%; overflow: hidden; gap: 6px;
+  }
+  .level-bar {
+    display: flex; gap: 5px; justify-content: center; flex-shrink: 0;
+  }
+  .lvl-btn {
+    flex: 1; padding: 4px 2px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fff;
+    display: flex; flex-direction: column; align-items: center; gap: 0px;
+    cursor: pointer; font-weight: 800; font-size: 0.7rem; color: var(--muted);
+    transition: all 0.12s;
+  }
+  .lvl-btn .st { font-size: 0.56rem; line-height: 1; color: #fbbf24; letter-spacing: -1px; }
+  .lvl-btn.active {
+    border-color: var(--accent); background: #eef2ff; color: var(--accent-dark);
+  }
+  .progress-wrap { width: 100%; height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #ec4899); width: 0%; transition: width 0.2s linear; }
+  .play-area {
+    flex: 1; background: #fff; border-radius: 18px;
+    border: 1.5px solid var(--border); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px; position: relative; overflow: hidden;
+    min-height: 0;
+  }
+
+  /* Buttons */
+  .btn {
+    border: none; border-radius: 13px; padding: 10px 16px;
+    font-weight: 800; font-size: 0.86rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: transform 0.1s, filter 0.15s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
+  .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+  .btn-danger { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; }
+  .btn-soft { background: #f1f5f9; color: var(--text); box-shadow: none; border: 1.5px solid var(--border); }
+  .btn-sm { padding: 6px 12px; font-size: 0.76rem; border-radius: 10px; box-shadow: 0 2px 0 rgba(0,0,0,0.1); }
+
+  /* Overlays */
+  .overlay {
+    position: absolute; inset: 0; background: rgba(255,255,255,0.93);
+    backdrop-filter: blur(6px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 16px; text-align: center; z-index: 30;
+    animation: popIn 0.2s ease;
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.93); } to { opacity: 1; transform: scale(1); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .shake { animation: shake 0.22s ease; }
+
+  /* Cards & Stats */
+  .card {
+    background: #fff; border-radius: 16px; padding: 12px;
+    border: 1.5px solid var(--border); box-shadow: var(--shadow-sm);
+    margin-bottom: 8px;
+  }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  .stat-box {
+    background: #fff; border-radius: 14px; padding: 10px 4px; text-align: center;
+    border: 1.5px solid var(--border); box-shadow: var(--shadow-sm);
+  }
+  .stat-val { font-size: 1.15rem; font-weight: 900; color: var(--text); }
+  .stat-lbl { font-size: 0.62rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .cat-prog { margin-bottom: 8px; }
+  .cat-prog-top { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 800; margin-bottom: 3px; }
+  .bar-bg { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .bar-fg { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+  /* Confetti Canvas */
+  #confetti { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+
+  /* Inline Feedback Toast (Correct / Wrong) */
+  .feedback-toast {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 35; pointer-events: none;
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 13px 7px 9px; border-radius: 99px;
+    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.22);
+    border: 2px solid transparent;
+    max-width: calc(100% - 20px);
+    animation: toastPop 0.28s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+    font-weight: 800; font-size: 0.76rem; line-height: 1.15;
+  }
+  .feedback-toast.good {
+    background: linear-gradient(135deg, #ecfdf5, #fef9c3);
+    border-color: #10b981; color: #065f46;
+  }
+  .feedback-toast.bad {
+    background: linear-gradient(135deg, #fff1f2, #ffedd5);
+    border-color: #fb7185; color: #9f1239;
+  }
+  .feedback-toast.hide {
+    animation: toastOut 0.22s ease forwards;
+  }
+  .feedback-toast svg { width: 28px; height: 28px; flex-shrink: 0; }
+  .result-svg { width: 88px; height: 88px; animation: badgeBounce 0.55s cubic-bezier(0.22, 1.3, 0.36, 1); }
+  @keyframes toastPop {
+    from { opacity: 0; transform: translate(-50%, -12px) scale(0.84); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  @keyframes toastOut {
+    from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    to { opacity: 0; transform: translate(-50%, -10px) scale(0.9); }
+  }
+  @keyframes badgeBounce {
+    0% { opacity: 0; transform: scale(0.5) rotate(-8deg); }
+    70% { opacity: 1; transform: scale(1.08) rotate(3deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  /* Game-specific helpers */
+  .grid-board { display: grid; gap: 5px; width: 100%; max-width: 280px; aspect-ratio: 1 / 1; }
+  .tile-btn {
+    border: 1.5px solid #e2e8f0; border-radius: 10px; background: #f8fafc;
+    font-weight: 900; font-size: 1rem; color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.08s, background 0.12s, border-color 0.12s;
+  }
+  .tile-btn:active { transform: scale(0.92); }
+  .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; max-width: 300px; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 220px; }
+  .keypad button { padding: 10px; font-size: 1.1rem; font-weight: 900; border-radius: 12px; border: 1.5px solid var(--border); background: #f8fafc; cursor: pointer; }
+  .keypad button:active { background: #e2e8f0; transform: scale(0.95); }
+  .big-prompt { font-size: 1.9rem; font-weight: 900; text-align: center; line-height: 1.15; }
+  .sub-hint { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-align: center; }
+  .side-grids { display: flex; gap: 8px; width: 100%; justify-content: center; align-items: center; }
+  .mini-grid { display: grid; gap: 3px; background: #f1f5f9; padding: 5px; border-radius: 12px; border: 1.5px solid var(--border); }
+
+  /* Display Settings Swatches & Font Controls */
+  .theme-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .swatch-btn {
+    height: 44px; border-radius: 12px; border: 2px solid var(--border);
+    cursor: pointer; display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 4px; font-size: 0.68rem; font-weight: 800; color: var(--text);
+    box-shadow: var(--shadow-sm); transition: transform 0.1s, border-color 0.15s;
+  }
+  .swatch-btn.active { border-color: var(--accent); transform: scale(1.03); box-shadow: 0 0 0 2px #c7d2fe; }
+  .font-ctrl-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #f8fafc; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="confetti"></canvas>
+  <header>
+    <div class="hdr-left">
+      <button class="icon-btn" id="backBtn" style="display:none" aria-label="Back">←</button>
+      <div class="logo" id="hdrTitle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="url(#g1)"/><path d="M8 12.5L10.8 15.2L16.2 9" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="g1" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs></svg>
+        <span>FocusPop</span>
+      </div>
+    </div>
+    <div class="badge-row">
+      <div class="pill-stat streak">🔥 <span id="hdrStreak">1</span></div>
+      <div class="pill-stat">⭐ <span id="hdrStars">0</span></div>
+      <button class="icon-btn" id="hdrInfoBtn" style="display:none" aria-label="Game Info">?</button>
+      <button class="icon-btn" id="themeBtn" aria-label="Display Settings">🎨</button>
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <main id="mainView"></main>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-tab="games"><span class="ico">🎮</span><span>Games</span></button>
+    <button class="nav-btn" data-tab="daily"><span class="ico">⚡</span><span>Daily</span></button>
+    <button class="nav-btn" data-tab="stats"><span class="ico">🏆</span><span>Stats</span></button>
+  </nav>
+</div>
+
+<script>
+/* =========================================================
+   FOCUSPOP CORE: Audio, Storage, Timers, Confetti
+========================================================= */
+const STORAGE_KEY = 'focuspop_v1';
+const CAT_COLORS = {
+  Focus: '#f43f5e',
+  Memory: '#8b5cf6',
+  Logic: '#0ea5e9',
+  Speed: '#f59e0b',
+  Spatial: '#10b981',
+  Words: '#ec4899'
+};
+const CATEGORIES = ['All', 'Focus', 'Memory', 'Logic', 'Speed', 'Spatial', 'Words'];
+let state = loadState();
+let currentTab = 'games';
+let currentCat = 'All';
+let activeGame = null;
+let activeLevel = 1;
+let activeTimers = [];
+
+function defaultState() {
+  return {
+    stars: {}, // { gameId: { 1: 3, 2: 2, ... } }
+    xp: 0,
+    streak: 1,
+    lastPlayDate: todayStr(),
+    sound: true,
+    theme: 'default',
+    fontScale: 100,
+    dailyDate: todayStr(),
+    dailyGames: [],
+    dailyDone: []
+  };
+}
+const BG_THEMES = [
+  { id: 'default', name: 'Soft', app: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)', outer: 'linear-gradient(135deg, #c7d2fe 0%, #fbcfe8 50%, #fde68a 100%)' },
+  { id: 'mint', name: 'Mint', app: 'linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%)', outer: 'linear-gradient(135deg, #6ee7b7 0%, #bae6fd 100%)' },
+  { id: 'peach', name: 'Peach', app: 'linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%)', outer: 'linear-gradient(135deg, #fed7aa 0%, #fecdd3 100%)' },
+  { id: 'sky', name: 'Sky', app: 'linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%)', outer: 'linear-gradient(135deg, #bae6fd 0%, #ddd6fe 100%)' },
+  { id: 'lavender', name: 'Lilac', app: 'linear-gradient(180deg, #f5f3ff 0%, #ede9fe 100%)', outer: 'linear-gradient(135deg, #ddd6fe 0%, #fbcfe8 100%)' },
+  { id: 'sun', name: 'Cream', app: 'linear-gradient(180deg, #fefce8 0%, #fef9c3 100%)', outer: 'linear-gradient(135deg, #fde68a 0%, #fed7aa 100%)' }
+];
+function applyDisplaySettings() {
+  const t = BG_THEMES.find(x => x.id === state.theme) || BG_THEMES[0];
+  document.documentElement.style.setProperty('--app-bg', t.app);
+  document.documentElement.style.setProperty('--outer-bg', t.outer);
+  const scale = Math.min(130, Math.max(85, Number(state.fontScale) || 100));
+  document.documentElement.style.fontSize = `${scale}%`;
+}
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const s = Object.assign(defaultState(), JSON.parse(raw));
+    const today = todayStr();
+    if (s.lastPlayDate !== today) {
+      const diff = (new Date(today) - new Date(s.lastPlayDate)) / 86400000;
+      if (diff === 1) s.streak += 1;
+      else if (diff > 1) s.streak = 1;
+      s.lastPlayDate = today;
+    }
+    return s;
+  } catch { return defaultState(); }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  updateHeader();
+}
+function getStars(gameId, lvl) {
+  return (state.stars[gameId] && state.stars[gameId][lvl]) || 0;
+}
+function getTotalStarsForGame(gameId) {
+  const g = state.stars[gameId] || {};
+  return [1,2,3,4,5].reduce((a, l) => a + (g[l] || 0), 0);
+}
+function getTotalStars() {
+  return GAMES.reduce((sum, g) => sum + getTotalStarsForGame(g.id), 0);
+}
+function addTimer(id, isInterval = false) { activeTimers.push({ id, isInterval }); return id; }
+function setGameTimeout(fn, ms) { return addTimer(setTimeout(fn, ms), false); }
+function setGameInterval(fn, ms) { return addTimer(setInterval(fn, ms), true); }
+function cleanupTimers() {
+  activeTimers.forEach(t => t.isInterval ? clearInterval(t.id) : clearTimeout(t.id));
+  activeTimers = [];
+}
+
+/* Gentle Web Audio API */
+let audioCtx = null;
+function playTone(freq = 440, dur = 0.12, type = 'sine', vol = 0.12) {
+  if (!state.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+function sfxTap() { playTone(520, 0.06, 'sine', 0.08); }
+function sfxGood() {
+  // Bright, uplifting ascending chime with bell overtone
+  playTone(587.33, 0.12, 'triangle', 0.11);
+  setTimeout(() => playTone(783.99, 0.14, 'triangle', 0.11), 65);
+  setTimeout(() => playTone(1046.5, 0.24, 'sine', 0.12), 130);
+  showFeedbackToast(true);
+}
+function sfxBad() {
+  // Warm, gentle, encouraging two-note soft descend
+  playTone(392, 0.14, 'sine', 0.09);
+  setTimeout(() => playTone(329.63, 0.22, 'sine', 0.08), 110);
+  showFeedbackToast(false);
+}
+function sfxWin() {
+  // Joyful multi-note celebratory fanfare with sparkle
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+    setTimeout(() => playTone(f, i === 4 ? 0.34 : 0.18, i % 2 === 0 ? 'triangle' : 'sine', 0.12), i * 80);
+  });
+}
+
+/* Cute Inline SVG Illustrations & Rotating Feedback Messages */
+const GOOD_MSGS = [
+  'Awesome job!',
+  'Spot on! You crushed it!',
+  'Brilliant focus!',
+  'Nailed it! Keep the momentum!',
+  'Sharp mind!'
+];
+const BAD_MSGS = [
+  "Close one! You've got this!",
+  'Great try—every mistake builds the brain!',
+  'Keep going, focus takes practice!',
+  'Almost there! Shake it off and try again!',
+  'Nice effort! Next one is yours!'
+];
+const GOOD_SVGS = [
+  `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FEF08A"/><path d="M32 10l6.6 13.4L53 25.6 42.5 35.8l2.5 14.4L32 43.4l-13 6.8 2.5-14.4L11 25.6l14.4-2.2L32 10z" fill="#F59E0B" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/><circle cx="26" cy="32" r="2.2" fill="#78350F"/><circle cx="38" cy="32" r="2.2" fill="#78350F"/><path d="M27 37c2.2 2.5 7.8 2.5 10 0" stroke="#78350F" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="15" r="2.5" fill="#10B981"/><circle cx="50" cy="14" r="2" fill="#EC4899"/></svg>`,
+  `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#D1FAE5"/><path d="M22 18h20v12c0 6-4.5 10-10 10s-10-4-10-10V18z" fill="#FBBF24" stroke="#D97706" stroke-width="2"/><path d="M22 21h-5c0 6 2 9 5 9M42 21h5c0 6-2 9-5 9" stroke="#D97706" stroke-width="2.4" stroke-linecap="round"/><path d="M28 40h8v6h-8zM23 46h18v4H23z" fill="#D97706"/><circle cx="28" cy="27" r="2" fill="#78350F"/><circle cx="36" cy="27" r="2" fill="#78350F"/><path d="M28.5 32c1.8 1.8 5.2 1.8 7 0" stroke="#78350F" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#E0E7FF"/><path d="M23 40l-4 14 13-6 13 6-4-14" fill="#6366F1"/><circle cx="32" cy="27" r="15" fill="#FDE047" stroke="#EAB308" stroke-width="2.4"/><circle cx="27" cy="25" r="2" fill="#713F12"/><circle cx="37" cy="25" r="2" fill="#713F12"/><path d="M27 30.5c2 2.4 8 2.4 10 0" stroke="#713F12" stroke-width="2.3" stroke-linecap="round"/></svg>`
+];
+const BAD_SVGS = [
+  `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FFE4E6"/><path d="M20 40h25a9 9 0 0 0 1-17.9A12 12 0 0 0 23 19a8.5 8.5 0 0 0-3 16.5" fill="#fff" stroke="#FB7185" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="30" r="2.2" fill="#881337"/><circle cx="38" cy="30" r="2.2" fill="#881337"/><path d="M28 35c2 2 6 2 8 0" stroke="#881337" stroke-width="2.2" stroke-linecap="round"/><path d="M46 18c1.5-2 4.5-1.5 4.5 1 0 2.2-4.5 5-4.5 5s-4.5-2.8-4.5-5c0-2.5 3-3 4.5-1z" fill="#F43F5E"/></svg>`,
+  `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FFEDD5"/><path d="M32 14c-8.5 0-15 6.4-15 14.5 0 5.1 2.7 9.6 6.8 12.2.8.5 1.2 1.4 1.2 2.3v2h14v-2c0-.9.4-1.8 1.2-2.3 4.1-2.6 6.8-7.1 6.8-12.2C47 20.4 40.5 14 32 14z" fill="#FDE68A" stroke="#F59E0B" stroke-width="2.4"/><rect x="26" y="45" width="12" height="5" rx="2.5" fill="#F59E0B"/><circle cx="27.5" cy="28.5" r="2.2" fill="#78350F"/><circle cx="36.5" cy="28.5" r="2.2" fill="#78350F"/><path d="M28.5 34c1.8 1.8 5.2 1.8 7 0" stroke="#78350F" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#ECFDF5"/><path d="M32 48V28" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/><path d="M32 30c-9 0-14-6-13-13 7-1 13 4 13 13z" fill="#34D399" stroke="#059669" stroke-width="2"/><path d="M32 34c9 0 14-6 13-13-7-1-13 4-13 13z" fill="#6EE7B7" stroke="#059669" stroke-width="2"/><ellipse cx="32" cy="49" rx="12" ry="4" fill="#F59E0B" opacity="0.55"/></svg>`
+];
+
+let toastTimer = null;
+function showFeedbackToast(isGood) {
+  const area = document.getElementById('playArea');
+  if (!area || !activeGame) return;
+  const old = area.querySelector('.feedback-toast');
+  if (old) old.remove();
+  if (toastTimer) clearTimeout(toastTimer);
+
+  const toast = document.createElement('div');
+  toast.className = `feedback-toast ${isGood ? 'good' : 'bad'}`;
+  const svg = pick(isGood ? GOOD_SVGS : BAD_SVGS);
+  const msg = pick(isGood ? GOOD_MSGS : BAD_MSGS);
+  toast.innerHTML = `${svg}<span>${msg}</span>`;
+  area.appendChild(toast);
+
+  if (isGood) burstConfetti();
+  toastTimer = setGameTimeout(() => {
+    toast.classList.add('hide');
+    setGameTimeout(() => toast.remove(), 220);
+  }, isGood ? 1050 : 1350);
+}
+
+/* Confetti celebration */
+function burstConfetti() {
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width; canvas.height = rect.height;
+  const colors = ['#f43f5e','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#ec4899'];
+  const parts = Array.from({ length: 48 }, () => ({
+    x: canvas.width / 2, y: canvas.height / 2,
+    vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.85) * 11,
+    r: 4 + Math.random() * 4, c: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3
+  }));
+  let frame = 0;
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+      ctx.restore();
+function cleanupTimers() {
+  activeTimers.forEach(t => t.isInterval ? clearInterval(t.id) : clearTimeout(t.id));
+  activeTimers = [];
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+}
+
+/* Gentle Web Audio API */
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+      ctx.restore();
+    });
+    if (++frame < 55) requestAnimationFrame(step);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  step();
+}
+
+const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+/* =========================================================
+   ALL 25 UNIQUE GAMES REGISTRY
+========================================================= */
+const GAMES = [
+  /* ---------- 1–5: FOCUS & ATTENTION ---------- */
+  {
+    id: 'color-clash', name: 'Color Clash', category: 'Focus', icon: '🎨', color: '#f43f5e',
+    skill: 'Selective Attention & Impulse Control',
+    desc: 'Tap the button matching the INK color of the word, ignoring what the word says. Trains selective attention and impulse control.',
+    init(el, lvl, onWin, onFail) {
+      const palette = [
+        { name: 'RED', hex: '#ef4444' },
+        { name: 'BLUE', hex: '#3b82f6' },
+        { name: 'GREEN', hex: '#10b981' },
+        { name: 'YELLOW', hex: '#eab308' },
+        { name: 'PURPLE', hex: '#8b5cf6' }
+      ].slice(0, lvl <= 2 ? 3 : lvl <= 4 ? 4 : 5);
+      const total = 6 + lvl * 2;
+      let score = 0, cur = null, tLeft = Math.max(2000, 4800 - lvl * 550), timerId = null;
+
+      el.innerHTML = `
+        <div class="progress-wrap"><div class="progress-fill" id="ccProg"></div></div>
+        <div class="sub-hint" style="margin-top:8px">Tap the <b>INK COLOR</b> (${score}/${total})</div>
+        <div class="big-prompt" id="ccWord" style="margin:26px 0;font-size:3rem"></div>
+        <div class="choice-grid" id="ccBtns" style="grid-template-columns:repeat(${palette.length>4?3:2},1fr)"></div>
+      `;
+      const wordEl = el.querySelector('#ccWord');
+      const btnsEl = el.querySelector('#ccBtns');
+      const progEl = el.querySelector('#ccProg');
+      const hintEl = el.querySelector('.sub-hint');
+
+      function next() {
+        if (score >= total) return onWin(3, `${total}/${total} nailed!`);
+        const ink = pick(palette);
+        let txt = pick(palette);
+        if (Math.random() < (0.5 + lvl * 0.08)) {
+          while (txt.name === ink.name) txt = pick(palette);
+        }
+        cur = ink;
+        wordEl.textContent = txt.name;
+        wordEl.style.color = ink.hex;
+        hintEl.innerHTML = `Tap the <b>INK COLOR</b> (${score}/${total})`;
+        progEl.style.width = `${(score / total) * 100}%`;
+
+        btnsEl.innerHTML = '';
+        shuffle(palette).forEach(c => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-soft';
+          b.style.background = c.hex; b.style.color = '#fff'; b.style.border = 'none';
+          b.textContent = c.name;
+          b.onclick = () => {
+            if (c.name === cur.name) { sfxGood(); score++; clearTimeout(timerId); next(); }
+            else { sfxBad(); clearTimeout(timerId); onFail(`Oops! The ink was ${cur.name}`); }
+          };
+          btnsEl.appendChild(b);
+        });
+        clearTimeout(timerId);
+        timerId = setGameTimeout(() => { sfxBad(); onFail('Time ran out!'); }, tLeft);
+      }
+      next();
+    }
+  },
+  {
+    id: 'schulte-table', name: 'Schulte Table', category: 'Focus', icon: '🔢', color: '#fb7185',
+    skill: 'Peripheral Vision & Visual Scanning',
+    desc: 'Find and tap numbers from 1 to N in ascending order as fast as possible. Expands peripheral vision and sustained visual scanning.',
+    init(el, lvl, onWin) {
+      const size = lvl === 1 ? 3 : lvl === 2 ? 4 : lvl <= 4 ? 5 : 5;
+      const total = size * size;
+      const distract = lvl >= 4;
+      const nums = shuffle(Array.from({ length: total }, (_, i) => i + 1));
+      let nextNum = 1, start = Date.now();
+      const colors = ['#fee2e2','#dbeafe','#dcfce7','#fef3c7','#f3e8ff'];
+
+      el.innerHTML = `
+        <div class="sub-hint" style="margin-bottom:8px">Find next: <b id="stNext" style="font-size:1.3rem;color:#f43f5e">1</b> / ${total}</div>
+        <div class="grid-board" id="stGrid" style="grid-template-columns:repeat(${size},1fr)"></div>
+      `;
+      const grid = el.querySelector('#stGrid');
+      const nextEl = el.querySelector('#stNext');
+      nums.forEach(n => {
+        const b = document.createElement('button');
+        b.className = 'tile-btn';
+        b.textContent = n;
+        if (distract) b.style.background = pick(colors);
+        b.onclick = () => {
+          if (n === nextNum) {
+            sfxTap();
+            b.style.background = '#d1fae5'; b.style.borderColor = '#10b981'; b.style.color = '#065f46'; b.style.opacity = '0.5';
+            nextNum++;
+            if (nextNum > total) {
+              const sec = ((Date.now() - start) / 1000).toFixed(1);
+              const target = total * (lvl >= 5 ? 0.8 : 1.3);
+              onWin(sec <= target ? 3 : sec <= target * 1.4 ? 2 : 1, `Finished in ${sec}s!`);
+            } else nextEl.textContent = nextNum;
+          } else {
+            sfxBad(); b.classList.add('shake'); setGameTimeout(() => b.classList.remove('shake'), 250);
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+  },
+  {
+    id: 'flanker-arrow', name: 'Flanker Arrow', category: 'Focus', icon: '🎯', color: '#e11d48',
+    skill: 'Interference Control',
+    desc: 'Tap the direction of the CENTER arrow while ignoring surrounding distraction arrows. Strengthens focus under visual interference.',
+    init(el, lvl, onWin, onFail) {
+      const dirs = ['⬅️','➡️','⬆️','⬇️'];
+      const used = lvl <= 2 ? dirs.slice(0,2) : dirs;
+      const total = 6 + lvl * 2;
+      let score = 0, cur = '', timerId = null;
+      const tLimit = Math.max(1500, 3800 - lvl * 450);
+
+      el.innerHTML = `
+        <div class="progress-wrap"><div class="progress-fill" id="faProg"></div></div>
+        <div class="sub-hint" style="margin-top:8px">CENTER arrow direction (${score}/${total})</div>
+        <div id="faRow" style="font-size:2.3rem;margin:28px 0;letter-spacing:4px"></div>
+        <div style="display:grid;grid-template-columns:repeat(${used.length},1fr);gap:10px;width:100%;max-width:300px" id="faBtns"></div>
+      `;
+      const row = el.querySelector('#faRow'), btns = el.querySelector('#faBtns'), prog = el.querySelector('#faProg'), hint = el.querySelector('.sub-hint');
+      used.forEach(d => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-soft'; b.style.fontSize = '1.6rem'; b.textContent = d;
+        b.onclick = () => {
+          if (d === cur) { sfxGood(); score++; clearTimeout(timerId); next(); }
+          else { sfxBad(); clearTimeout(timerId); onFail('Wrong direction!'); }
+        };
+        btns.appendChild(b);
+      });
+      function next() {
+        if (score >= total) return onWin(3, 'Laser focus!');
+        cur = pick(used);
+        const flank = Math.random() < 0.7 ? pick(used.filter(x => x !== cur)) : cur;
+        row.textContent = `${flank}${flank}${cur}${flank}${flank}`;
+        hint.innerHTML = `CENTER arrow direction (${score}/${total})`;
+        prog.style.width = `${(score / total) * 100}%`;
+        clearTimeout(timerId);
+        timerId = setGameTimeout(() => { sfxBad(); onFail('Too slow!'); }, tLimit);
+      }
+      next();
+    }
+  },
+  {
+    id: 'odd-one-out', name: 'Odd One Out', category: 'Focus', icon: '🔍', color: '#f97316',
+    skill: 'Visual Discrimination',
+    desc: 'Spot and tap the single tile with a slightly different shade than the rest. Sharpens fine visual discrimination and alertness.',
+    init(el, lvl, onWin, onFail) {
+      const rounds = 4 + lvl;
+      let r = 0;
+      const size = Math.min(6, 2 + Math.ceil(lvl * 0.8));
+      const delta = Math.max(8, 30 - lvl * 5);
+
+      el.innerHTML = `
+        <div class="sub-hint" style="margin-bottom:8px" id="ooHint">Round 1 / ${rounds}</div>
+        <div class="grid-board" id="ooGrid" style="grid-template-columns:repeat(${size},1fr)"></div>
+      `;
+      const grid = el.querySelector('#ooGrid'), hint = el.querySelector('#ooHint');
+      function next() {
+        if (r >= rounds) return onWin(3, 'Eagle eyes!');
+        hint.textContent = `Round ${r + 1} / ${rounds}`;
+        const hue = rand(0, 360), sat = 70, light = 55;
+        const oddIdx = rand(0, size * size - 1);
+        grid.innerHTML = '';
+        for (let i = 0; i < size * size; i++) {
+          const b = document.createElement('button');
+          b.className = 'tile-btn';
+          b.style.border = 'none';
+          b.style.background = `hsl(${hue},${sat}%,${i === oddIdx ? light + (Math.random()>0.5?delta:-delta) : light}%)`;
+          b.onclick = () => {
+            if (i === oddIdx) { sfxGood(); r++; next(); }
+            else { sfxBad(); onFail('Not that one!'); }
+          };
+          grid.appendChild(b);
+        }
+      }
+      next();
+    }
+  },
+  {
+    id: 'target-tracker', name: 'Target Tracker', category: 'Focus', icon: '👁️', color: '#ec4899',
+    skill: 'Sustained Tracking',
+    desc: 'Memorize the glowing star dots, track them as they shuffle, and tap them all. Trains sustained visual attention and object tracking.',
+    init(el, lvl, onWin, onFail) {
+      const count = 4 + lvl * 2;
+      const targets = Math.min(count - 2, 1 + lvl);
+      const gridCols = count <= 6 ? 3 : 4;
+      let targetSet = new Set(shuffle([...Array(count).keys()]).slice(0, targets));
+      let phase = 'show', found = new Set();
+
+      el.innerHTML = `
+        <div class="sub-hint" id="ttHint" style="margin-bottom:10px">Memorize the glowing stars!</div>
+        <div class="grid-board" id="ttGrid" style="grid-template-columns:repeat(${gridCols},1fr);max-width:300px;aspect-ratio:auto;gap:10px"></div>
+      `;
+      const grid = el.querySelector('#ttGrid'), hint = el.querySelector('#ttHint');
+      let order = [...Array(count).keys()];
+      function render(showTargets = false) {
+        grid.innerHTML = '';
+        order.forEach(id => {
+          const b = document.createElement('button');
+          b.className = 'tile-btn';
+          b.style.height = '62px'; b.style.borderRadius = '50%';
+          const isT = targetSet.has(id);
+          if ((showTargets && isT) || found.has(id)) {
+            b.style.background = '#f59e0b'; b.style.borderColor = '#d97706'; b.textContent = '⭐';
+          } else {
+            b.style.background = '#e2e8f0'; b.textContent = '';
+          }
+          b.onclick = () => {
+            if (phase !== 'pick' || found.has(id)) return;
+            if (isT) {
+              sfxGood(); found.add(id); render(false);
+              if (found.size === targetSet.size) onWin(3, 'Tracked them all!');
+            } else { sfxBad(); render(true); setGameTimeout(() => onFail('Missed a target!'), 500); }
+          };
+          grid.appendChild(b);
+        });
+      }
+      render(true);
+      setGameTimeout(() => {
+        phase = 'shuffle';
+        hint.textContent = 'Watch closely... shuffling!';
+        render(false);
+        let swaps = 0, maxSwaps = 4 + lvl * 2;
+        const iv = setGameInterval(() => {
+          order = shuffle(order);
+          render(false);
+          if (++swaps >= maxSwaps) {
+            clearInterval(iv);
+            phase = 'pick';
+            hint.textContent = `Tap all ${targets} star dots!`;
+          }
+        }, Math.max(280, 620 - lvl * 65));
+      }, 1400);
+    }
+  },
+
+  /* ---------- 6–10: WORKING MEMORY ---------- */
+  {
+    id: 'simon-glow', name: 'Simon Glow', category: 'Memory', icon: '💡', color: '#8b5cf6',
+    skill: 'Audio-Visual Working Memory',
+    desc: 'Watch the flashing color-and-tone sequence and repeat it back in exact order. Builds auditory-visual working memory.',
+    init(el, lvl, onWin, onFail) {
+      const pads = [
+        { c: '#ef4444', f: 329 }, { c: '#3b82f6', f: 392 },
+        { c: '#10b981', f: 493 }, { c: '#f59e0b', f: 587 }
+      ];
+      const goalLen = 2 + lvl;
+      let seq = [], userIdx = 0, busy = true;
+
+      el.innerHTML = `
+        <div class="sub-hint" id="sgHint" style="margin-bottom:12px">Watch the pattern!</div>
+        <div class="grid-board" style="grid-template-columns:repeat(2,1fr);max-width:250px;gap:12px" id="sgGrid"></div>
+      `;
+      const grid = el.querySelector('#sgGrid'), hint = el.querySelector('#sgHint');
+      const btns = pads.map((p, i) => {
+        const b = document.createElement('button');
+        b.className = 'tile-btn';
+        b.style.background = p.c; b.style.opacity = '0.45'; b.style.border = 'none'; b.style.borderRadius = '24px';
+        b.onclick = () => {
+          if (busy) return;
+          flash(i, 180);
+          if (i === seq[userIdx]) {
+            userIdx++;
+            if (userIdx === seq.length) {
+              if (seq.length >= goalLen) { sfxWin(); setGameTimeout(() => onWin(3, `Length ${goalLen} cleared!`), 300); }
+              else { busy = true; setGameTimeout(nextRound, 600); }
+            }
+          } else { sfxBad(); onFail('Sequence broken!'); }
+        };
+        grid.appendChild(b);
+        return b;
+      });
+      function flash(i, ms) {
+        btns[i].style.opacity = '1'; btns[i].style.transform = 'scale(1.04)';
+        playTone(pads[i].f, ms / 1000, 'sine', 0.14);
+        setGameTimeout(() => { btns[i].style.opacity = '0.45'; btns[i].style.transform = ''; }, ms);
+      }
+      function nextRound() {
+        seq.push(rand(0, 3)); userIdx = 0; busy = true;
+        hint.textContent = `Watch (${seq.length}/${goalLen})...`;
+        const spd = Math.max(300, 620 - lvl * 60);
+        seq.forEach((idx, k) => setGameTimeout(() => flash(idx, spd * 0.6), 400 + k * spd));
+        setGameTimeout(() => { busy = false; hint.textContent = 'Your turn!'; }, 450 + seq.length * spd);
+      }
+      nextRound();
+    }
+  },
+  {
+    id: 'matrix-recall', name: 'Matrix Recall', category: 'Memory', icon: '🧩', color: '#7c3aed',
+    skill: 'Visuospatial Retention',
+    desc: 'Memorize which tiles briefly light up on the grid and recreate the pattern from memory. Enhances visual-spatial retention.',
+    init(el, lvl, onWin, onFail) {
+      const size = lvl <= 2 ? 3 : lvl <= 4 ? 4 : 5;
+      const litCount = Math.min(size * size - 2, 2 + lvl + (lvl >= 4 ? 1 : 0));
+      const targets = new Set(shuffle([...Array(size * size).keys()]).slice(0, litCount));
+      const picked = new Set();
+      let phase = 'show';
+
+      el.innerHTML = `
+        <div class="sub-hint" id="mrHint" style="margin-bottom:10px">Memorize ${litCount} tiles!</div>
+        <div class="grid-board" id="mrGrid" style="grid-template-columns:repeat(${size},1fr)"></div>
+      `;
+      const grid = el.querySelector('#mrGrid'), hint = el.querySelector('#mrHint');
+      const cells = [];
+      for (let i = 0; i < size * size; i++) {
+        const b = document.createElement('button');
+        b.className = 'tile-btn';
+        if (targets.has(i)) b.style.background = '#8b5cf6';
+        b.onclick = () => {
+          if (phase !== 'pick' || picked.has(i)) return;
+          if (targets.has(i)) {
+            sfxGood(); picked.add(i); b.style.background = '#10b981'; b.style.borderColor = '#059669';
+            if (picked.size === targets.size) onWin(3, 'Perfect memory!');
+          } else {
+            sfxBad(); b.style.background = '#f43f5e'; onFail('Wrong tile!');
+          }
+        };
+        grid.appendChild(b); cells.push(b);
+      }
+      setGameTimeout(() => {
+        phase = 'pick'; hint.textContent = `Tap all ${litCount} memorized tiles`;
+        cells.forEach(c => c.style.background = '#f8fafc');
+      }, Math.max(900, 1700 - lvl * 120));
+    }
+  },
+  {
+    id: 'n-back-pulse', name: 'N-Back Pulse', category: 'Memory', icon: '🔁', color: '#a855f7',
+    skill: 'Working Memory Updating',
+    desc: 'Tap MATCH whenever the current icon matches the one shown N steps ago. Strengthens active working memory updating.',
+    init(el, lvl, onWin, onFail) {
+      const N = lvl <= 2 ? 1 : lvl <= 4 ? 2 : 3;
+      const icons = ['🍎','⭐','🚀','💎','🍀','🎈'];
+      const total = 8 + lvl * 2;
+      let hist = [], idx = 0, hits = 0, misses = 0, tapped = false, iv = null;
+
+      el.innerHTML = `
+        <div class="sub-hint">Does it match <b>${N} step${N>1?'s':''} ago</b>?</div>
+        <div id="nbIcon" style="font-size:4.2rem;margin:22px 0">⏳</div>
+        <button class="btn btn-primary" id="nbBtn" style="width:180px">MATCH!</button>
+        <div class="sub-hint" id="nbStat" style="margin-top:12px">Hits: 0 • Misses: 0</div>
+      `;
+      const icoEl = el.querySelector('#nbIcon'), btn = el.querySelector('#nbBtn'), stat = el.querySelector('#nbStat');
+      btn.onclick = () => {
+        if (tapped || idx < N) return;
+        tapped = true;
+        if (hist[idx] === hist[idx - N]) { sfxGood(); hits++; btn.className = 'btn btn-success'; }
+        else { sfxBad(); misses++; btn.className = 'btn btn-danger'; }
+        stat.textContent = `Hits: ${hits} • Misses: ${misses}`;
+      };
+      function step() {
+        if (idx >= total) {
+          clearInterval(iv);
+          if (misses <= 2) onWin(misses === 0 ? 3 : 2, `${hits} matches caught!`);
+          else onFail(`${misses} mistakes — try again!`);
+          return;
+        }
+        tapped = false; btn.className = 'btn btn-primary';
+        const nextI = (idx >= N && Math.random() < 0.42) ? hist[idx - N] : pick(icons);
+        hist.push(nextI);
+        icoEl.textContent = nextI;
+        sfxTap();
+        idx++;
+      }
+      step();
+      iv = setGameInterval(() => {
+        if (idx - 1 >= N && !tapped && hist[idx - 1] === hist[idx - 1 - N]) { misses++; stat.textContent = `Hits: ${hits} • Misses: ${misses}`; }
+        step();
+      }, Math.max(1150, 2100 - lvl * 200));
+    }
+  },
+  {
+    id: 'card-pairs', name: 'Card Pairs', category: 'Memory', icon: '🃏', color: '#9333ea',
+    skill: 'Short-Term Recall',
+    desc: 'Flip cards two at a time to uncover and match all identical pairs in minimal moves. Exercises short-term visual recall.',
+    init(el, lvl, onWin, onFail) {
+      const icons = ['🍓','🍋','🍉','🍇','🍒','🥝','🍑','🍍','🥥','🥑'];
+      const pairs = lvl === 1 ? 3 : lvl === 2 ? 4 : lvl === 3 ? 6 : lvl === 4 ? 8 : 10;
+      const cols = pairs <= 4 ? 2 : 4;
+      const deck = shuffle([...icons.slice(0, pairs), ...icons.slice(0, pairs)]);
+      let first = null, lock = false, matched = 0, moves = 0, maxMoves = pairs * 3;
+
+      el.innerHTML = `
+        <div class="sub-hint" id="cpStat" style="margin-bottom:8px">Matches: 0/${pairs} • Moves: 0/${maxMoves}</div>
+        <div class="grid-board" id="cpGrid" style="grid-template-columns:repeat(${cols},1fr);max-width:300px;aspect-ratio:auto"></div>
+      `;
+      const grid = el.querySelector('#cpGrid'), stat = el.querySelector('#cpStat');
+      deck.forEach((sym) => {
+        const b = document.createElement('button');
+        b.className = 'tile-btn';
+        b.style.height = pairs >= 8 ? '52px' : '64px'; b.style.fontSize = '1.5rem';
+        b.textContent = '❓'; b.style.background = '#ede9fe';
+        b.onclick = () => {
+          if (lock || b.dataset.done || b === first) return;
+          sfxTap(); b.textContent = sym; b.style.background = '#fff';
+          if (!first) { first = b; return; }
+          moves++; lock = true;
+          if (first.textContent === sym) {
+            sfxGood(); first.dataset.done = b.dataset.done = '1';
+            first.style.background = b.style.background = '#d1fae5';
+            matched++; first = null; lock = false;
+            stat.textContent = `Matches: ${matched}/${pairs} • Moves: ${moves}/${maxMoves}`;
+            if (matched === pairs) onWin(moves <= pairs * 1.8 ? 3 : 2, `Matched in ${moves} moves!`);
+          } else {
+            const a = first; first = null;
+            setGameTimeout(() => {
+              a.textContent = b.textContent = '❓';
+              a.style.background = b.style.background = '#ede9fe';
+              lock = false;
+              stat.textContent = `Matches: ${matched}/${pairs} • Moves: ${moves}/${maxMoves}`;
+              if (moves >= maxMoves) onFail('Out of moves!');
+            }, 550);
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+  },
+  {
+    id: 'digit-span', name: 'Digit Span', category: 'Memory', icon: '🔐', color: '#6d28d9',
+    skill: 'Sequential Memory Capacity',
+    desc: 'Memorize a flashing string of digits and enter them forward (or in reverse at higher levels). Stretches working memory capacity.',
+    init(el, lvl, onWin, onFail) {
+      const len = 2 + lvl;
+      const rev = lvl >= 4;
+      const digits = Array.from({ length: len }, () => rand(0, 9)).join('');
+      const target = rev ? digits.split('').reverse().join('') : digits;
+      let input = '';
+
+      el.innerHTML = `
+        <div class="sub-hint" id="dsHint">${rev ? 'Type them in <b>REVERSE</b> order!' : 'Memorize these digits!'}</div>
+        <div class="big-prompt" id="dsShow" style="letter-spacing:6px;margin:14px 0;color:#6d28d9">${digits}</div>
+        <div class="keypad" id="dsPad" style="display:none"></div>
+      `;
+      const hint = el.querySelector('#dsHint'), show = el.querySelector('#dsShow'), pad = el.querySelector('#dsPad');
+      setGameTimeout(() => {
+        show.textContent = '—';
+        hint.innerHTML = rev ? 'Enter digits in <b>REVERSE</b> order' : 'Enter the digits you saw';
+        pad.style.display = 'grid';
+        [1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].forEach(k => {
+          const b = document.createElement('button');
+          b.textContent = k;
+          if (k === '✓') { b.style.background = '#10b981'; b.style.color = '#fff'; }
+          b.onclick = () => {
+            sfxTap();
+            if (k === '⌫') input = input.slice(0, -1);
+            else if (k === '✓') {
+              if (input === target) onWin(3, `${len}-digit span mastered!`);
+              else onFail(`Expected ${target}`);
+              return;
+            } else if (input.length < len) input += String(k);
+            show.textContent = input || '—';
+          };
+          pad.appendChild(b);
+        });
+      }, 1500 + lvl * 250);
+    }
+  },
+
+  /* ---------- 11–15: LOGICAL THINKING ---------- */
+  {
+    id: 'sequence-solver', name: 'Sequence Solver', category: 'Logic', icon: '🧮', color: '#0ea5e9',
+    skill: 'Inductive Reasoning',
+    desc: 'Identify the rule behind the number sequence and pick the next value. Develops inductive reasoning and pattern recognition.',
+    init(el, lvl, onWin, onFail) {
+      const rounds = 3 + Math.min(3, lvl);
+      let r = 0;
+      el.innerHTML = `
+        <div class="sub-hint" id="ssHint">Puzzle 1 / ${rounds}</div>
+        <div class="big-prompt" id="ssSeq" style="font-size:1.7rem;margin:22px 0;color:#0369a1"></div>
+        <div class="choice-grid" id="ssBtns"></div>
+      `;
+      const hint = el.querySelector('#ssHint'), seqEl = el.querySelector('#ssSeq'), btns = el.querySelector('#ssBtns');
+      function next() {
+        if (r >= rounds) return onWin(3, 'Pattern genius!');
+        hint.textContent = `Puzzle ${r + 1} / ${rounds}`;
+        let seq = [], ans = 0;
+        if (lvl === 1) { const a = rand(1, 10), d = rand(2, 5); seq = [a, a+d, a+2*d, a+3*d]; ans = a+4*d; }
+        else if (lvl === 2) { const a = rand(2, 5), m = 2; seq = [a, a*m, a*m*m, a*m*m*m]; ans = a*m**4; }
+        else if (lvl === 3) { const a = rand(1, 5), b = rand(2, 6); seq = [a, b, a+b, a+2*b]; ans = 2*a+3*b; }
+        else if (lvl === 4) { const s = rand(1, 6); seq = [s*s, (s+1)**2, (s+2)**2, (s+3)**2]; ans = (s+4)**2; }
+        else { const a = rand(2, 8), d1 = rand(2, 4), d2 = rand(1, 3); seq = [a, a+d1, a+d1*2+d2, a+d1*3+d2*3]; ans = seq[3] + d1 + d2*3; }
+        seqEl.textContent = seq.join(', ') + ', ?';
+        const opts = shuffle([ans, ans + rand(1, 4), Math.max(0, ans - rand(1, 4)), ans + rand(5, 9)]);
+        btns.innerHTML = '';
+        opts.forEach(o => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-soft'; b.textContent = o;
+          b.onclick = () => {
+            if (o === ans) { sfxGood(); r++; next(); }
+            else { sfxBad(); onFail(`The answer was ${ans}`); }
+          };
+          btns.appendChild(b);
+        });
+      }
+      next();
+    }
+  },
+  {
+    id: 'logic-switch', name: 'Logic Switch', category: 'Logic', icon: '🔌', color: '#0284c7',
+    skill: 'Deductive Planning',
+    desc: 'Tap tiles to toggle them and their cross-neighbors until every light is ON. Builds deductive planning and spatial logic.',
+    init(el, lvl, onWin) {
+      const size = lvl <= 3 ? 3 : 4;
+      let board = Array(size * size).fill(true);
+      const toggle = idx => {
+        const r = Math.floor(idx / size), c = idx % size;
+        [[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr, nc]) => {
+          if (nr >= 0 && nr < size && nc >= 0 && nc < size) board[nr * size + nc] = !board[nr * size + nc];
+        });
+      };
+      for (let i = 0; i < lvl + 1; i++) toggle(rand(0, size * size - 1));
+      if (board.every(Boolean)) toggle(0);
+      let moves = 0;
+
+      el.innerHTML = `
+        <div class="sub-hint" id="lsHint" style="margin-bottom:10px">Turn every tile YELLOW! Moves: 0</div>
+        <div class="grid-board" id="lsGrid" style="grid-template-columns:repeat(${size},1fr);max-width:260px"></div>
+      `;
+      const grid = el.querySelector('#lsGrid'), hint = el.querySelector('#lsHint');
+      function render() {
+        grid.innerHTML = '';
+        board.forEach((on, i) => {
+          const b = document.createElement('button');
+          b.className = 'tile-btn';
+          b.style.background = on ? '#fde047' : '#cbd5e1';
+          b.style.borderColor = on ? '#eab308' : '#94a3b8';
+          b.textContent = on ? '💡' : '';
+          b.onclick = () => {
+            sfxTap(); moves++; toggle(i); render();
+            hint.textContent = `Turn every tile YELLOW! Moves: ${moves}`;
+            if (board.every(Boolean)) onWin(3, `Solved in ${moves} moves!`);
+          };
+          grid.appendChild(b);
+        });
+      }
+      render();
+    }
+  },
+  {
+    id: 'pipe-connector', name: 'Pipe Connector', category: 'Logic', icon: '🚰', color: '#0369a1',
+    skill: 'Multi-Step Foresight',
+    desc: 'Rotate pipe tiles to align a continuous flow across the highlighted row. Trains multi-step planning and spatial foresight.',
+    init(el, lvl, onWin) {
+      const size = lvl <= 2 ? 3 : 4;
+      const row = rand(0, size - 1);
+      const angles = Array.from({ length: size * size }, (_, i) => {
+        const isPath = Math.floor(i / size) === row;
+        return isPath ? pick([90, 180, 270]) : rand(0, 3) * 90;
+      });
+      el.innerHTML = `
+        <div class="sub-hint" style="margin-bottom:8px">Tap pipes in row <b>${row + 1}</b> to connect ➔</div>
+        <div class="grid-board" id="pcGrid" style="grid-template-columns:repeat(${size},1fr);max-width:260px"></div>
+      `;
+      const grid = el.querySelector('#pcGrid');
+      function check() {
+        for (let c = 0; c < size; c++) if (angles[row * size + c] % 180 !== 0) return false;
+        return true;
+      }
+      function render() {
+        grid.innerHTML = '';
+        angles.forEach((deg, i) => {
+          const b = document.createElement('button');
+          b.className = 'tile-btn';
+          const isPath = Math.floor(i / size) === row;
+          b.style.background = isPath ? '#e0f2fe' : '#f1f5f9';
+          b.innerHTML = `<div style="width:100%;height:12px;background:${isPath?'#0284c7':'#94a3b8'};border-radius:6px;transform:rotate(${deg}deg);transition:transform 0.15s"></div>`;
+          b.onclick = () => {
+            sfxTap(); angles[i] = (angles[i] + 90) % 360; render();
+            if (check()) onWin(3, 'Pipe connected!');
+          };
+          grid.appendChild(b);
+        });
+      }
+      render();
+    }
+  },
+  {
+    id: 'mini-sudoku', name: 'Mini Sudoku', category: 'Logic', icon: '9️⃣', color: '#06b6d4',
+    skill: 'Constraint Tracking',
+    desc: 'Tap empty cells to cycle 1–4 with no repeats in any row or column. Strengthens deductive reasoning and constraint tracking.',
+    init(el, lvl, onWin) {
+      const base = [[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]];
+      const board = base.map(r => [...r]);
+      const holes = Math.min(10, 2 + lvl * 2);
+      const locked = Array.from({ length: 4 }, () => Array(4).fill(true));
+      let placed = 0;
+      while (placed < holes) {
+        const r = rand(0, 3), c = rand(0, 3);
+        if (locked[r][c]) { locked[r][c] = false; board[r][c] = 0; placed++; }
+      }
+      el.innerHTML = `
+        <div class="sub-hint" style="margin-bottom:8px">Tap empty tiles to cycle 1–4 (no repeats)</div>
+        <div class="grid-board" id="msGrid" style="grid-template-columns:repeat(4,1fr);max-width:250px"></div>
+      `;
+      const grid = el.querySelector('#msGrid');
+      function isSolved() {
+        for (let i = 0; i < 4; i++) {
+          const r = new Set(board[i]), c = new Set(board.map(x => x[i]));
+          if (r.size !== 4 || r.has(0) || c.size !== 4 || c.has(0)) return false;
+        }
+        return true;
+      }
+      function render() {
+        grid.innerHTML = '';
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+          const b = document.createElement('button');
+          b.className = 'tile-btn';
+          const v = board[r][c];
+          b.textContent = v || '';
+          if (locked[r][c]) { b.style.background = '#e0f2fe'; b.style.color = '#0369a1'; }
+          else {
+            b.onclick = () => {
+              sfxTap(); board[r][c] = (board[r][c] % 4) + 1; render();
+              if (isSolved()) onWin(3, 'Sudoku solved!');
+            };
+          }
+          grid.appendChild(b);
+        }
+      }
+      render();
+    }
+  },
+  {
+    id: 'math-chain', name: 'Math Chain', category: 'Logic', icon: '➕', color: '#0891b2',
+    skill: 'Numerical Fluency',
+    desc: 'Choose the missing math operator (+, −, ×, ÷) to complete the equation. Encourages flexible numerical problem-solving.',
+    init(el, lvl, onWin, onFail) {
+      const rounds = 4 + lvl;
+      let r = 0;
+      el.innerHTML = `
+        <div class="sub-hint" id="mcHint">Equation 1 / ${rounds}</div>
+        <div class="big-prompt" id="mcEq" style="margin:24px 0;color:#0891b2"></div>
+        <div class="choice-grid" id="mcBtns"></div>
+      `;
+      const hint = el.querySelector('#mcHint'), eq = el.querySelector('#mcEq'), btns = el.querySelector('#mcBtns');
+      function next() {
+        if (r >= rounds) return onWin(3, 'Math whiz!');
+        hint.textContent = `Equation ${r + 1} / ${rounds}`;
+        const a = rand(2, 6 + lvl * 3), b = rand(2, 5 + lvl * 2);
+        const op = pick(lvl <= 2 ? ['+','-'] : ['+','-','×']);
+        const res = op === '+' ? a + b : op === '-' ? a - b : a * b;
+        eq.textContent = `${a} ? ${b} = ${res}`;
+        const opts = shuffle(['+','-','×','÷']);
+        btns.innerHTML = '';
+        opts.forEach(o => {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-soft'; btn.style.fontSize = '1.4rem'; btn.textContent = o;
+          btn.onclick = () => {
+            if (o === op) { sfxGood(); r++; next(); }
+            else { sfxBad(); onFail(`Correct operator was ${op}`); }
+          };
+          btns.appendChild(btn);
+        });
+      }
+      next();
+    }
+  },
+
+  /* ---------- 16–20: PROCESSING SPEED ---------- */
+  {
+    id: 'go-no-go', name: 'Go / No-Go', category: 'Speed', icon: '🚦', color: '#f59e0b',
+    skill: 'Response Inhibition',
+    desc: 'Tap immediately on GREEN "GO" signals and hold back on RED "STOP" signals. Directly trains impulse control and response inhibition.',
+    init(el, lvl, onWin, onFail) {
+      const total = 8 + lvl * 2;
+      let count = 0, good = 0, isGreen = false, iv = null, active = false;
+      el.innerHTML = `
+        <div class="sub-hint" id="gnHint">Tap GREEN only! (${good}/${total})</div>
+        <button id="gnPad" style="width:170px;height:170px;border-radius:50%;border:none;background:#e2e8f0;font-size:2rem;font-weight:900;color:#fff;margin:20px 0;cursor:pointer;box-shadow:0 10px 25px rgba(0,0,0,0.12);transition:transform 0.08s"></button>
+      `;
+      const pad = el.querySelector('#gnPad'), hint = el.querySelector('#gnHint');
+      pad.onclick = () => {
+        if (!active) return;
+        if (isGreen) { sfxGood(); good++; active = false; pad.style.background = '#d1fae5'; pad.textContent = '✓'; }
+        else { sfxBad(); clearInterval(iv); onFail('Oops! Tapped on RED!'); }
+      };
+      iv = setGameInterval(() => {
+        if (count >= total) { clearInterval(iv); return onWin(good >= Math.floor(total * 0.5) ? 3 : 2, 'Great impulse control!'); }
+        isGreen = Math.random() < 0.6; active = true; count++;
+        pad.style.background = isGreen ? '#10b981' : '#ef4444';
+        pad.textContent = isGreen ? 'GO!' : 'STOP';
+        hint.textContent = `Tap GREEN only! (${count}/${total})`;
+      }, Math.max(700, 1450 - lvl * 150));
+    }
+  },
+  {
+    id: 'rule-sort', name: 'Rule Sort', category: 'Speed', icon: '⚡', color: '#d97706',
+    skill: 'Cognitive Flexibility',
+    desc: 'Sort each shape into the right bucket by COLOR or SHAPE as the rule flips. Builds cognitive flexibility and task-switching.',
+    init(el, lvl, onWin, onFail) {
+      const rounds = 6 + lvl * 2;
+      let r = 0, rule = 'COLOR';
+      const items = [
+        { s: '●', c: '#ef4444', color: 'RED', shape: 'CIRCLE' },
+        { s: '■', c: '#ef4444', color: 'RED', shape: 'SQUARE' },
+        { s: '●', c: '#3b82f6', color: 'BLUE', shape: 'CIRCLE' },
+        { s: '■', c: '#3b82f6', color: 'BLUE', shape: 'SQUARE' }
+      ];
+      el.innerHTML = `
+        <div class="sub-hint" id="rsRule" style="font-size:1rem;color:#b45309"></div>
+        <div id="rsItem" style="font-size:4.5rem;margin:18px 0"></div>
+        <div class="choice-grid" style="max-width:280px">
+          <button class="btn btn-soft" id="rsLeft"></button>
+          <button class="btn btn-soft" id="rsRight"></button>
+        </div>
+      `;
+      const ruleEl = el.querySelector('#rsRule'), itemEl = el.querySelector('#rsItem');
+      const lBtn = el.querySelector('#rsLeft'), rBtn = el.querySelector('#rsRight');
+      let cur = null;
+      function next() {
+        if (r >= rounds) return onWin(3, 'Lightning sorting!');
+        if (lvl >= 2 && r > 0 && r % 3 === 0) rule = rule === 'COLOR' ? 'SHAPE' : 'COLOR';
+        cur = pick(items);
+        ruleEl.textContent = `Sort by: ${rule} (${r}/${rounds})`;
+        itemEl.textContent = cur.s; itemEl.style.color = cur.c;
+        lBtn.textContent = rule === 'COLOR' ? 'RED' : 'CIRCLE';
+        rBtn.textContent = rule === 'COLOR' ? 'BLUE' : 'SQUARE';
+      }
+      const choose = val => {
+        const ok = (rule === 'COLOR' && cur.color === val) || (rule === 'SHAPE' && cur.shape === val);
+        if (ok) { sfxGood(); r++; next(); }
+        else { sfxBad(); onFail('Wrong bucket!'); }
+      };
+      lBtn.onclick = () => choose(lBtn.textContent);
+      rBtn.onclick = () => choose(rBtn.textContent);
+      next();
+    }
+  },
+  {
+    id: 'quick-compare', name: 'Quick Compare', category: 'Speed', icon: '⚖️', color: '#ea580c',
+    skill: 'Rapid Decision-Making',
+    desc: 'Tap the side with the higher number or expression as fast as possible. Improves magnitude estimation and rapid decision-making.',
+    init(el, lvl, onWin, onFail) {
+      const rounds = 5 + lvl * 2;
+      let r = 0;
+      el.innerHTML = `
+        <div class="sub-hint" id="qcHint" style="margin-bottom:14px">Tap the BIGGER value (0/${rounds})</div>
+        <div class="choice-grid" style="max-width:310px">
+          <button class="btn btn-soft" id="qcL" style="height:120px;font-size:1.5rem"></button>
+          <button class="btn btn-soft" id="qcR" style="height:120px;font-size:1.5rem"></button>
+        </div>
+      `;
+      const hint = el.querySelector('#qcHint'), lBtn = el.querySelector('#qcL'), rBtn = el.querySelector('#qcR');
+      let vL = 0, vR = 0;
+      function gen() {
+        const a = rand(2, 10 + lvl * 5), b = rand(1, 5 + lvl * 2);
+        return lvl <= 2 ? { t: `${a}`, v: a } : { t: `${a} + ${b}`, v: a + b };
+      }
+      function next() {
+        if (r >= rounds) return onWin(3, 'Super sharp!');
+        let L = gen(), R = gen();
+        while (L.v === R.v) R = gen();
+        vL = L.v; vR = R.v;
+        lBtn.textContent = L.t; rBtn.textContent = R.t;
+        hint.textContent = `Tap the BIGGER value (${r}/${rounds})`;
+      }
+      lBtn.onclick = () => { if (vL > vR) { sfxGood(); r++; next(); } else { sfxBad(); onFail('Other side was bigger!'); } };
+      rBtn.onclick = () => { if (vR > vL) { sfxGood(); r++; next(); } else { sfxBad(); onFail('Other side was bigger!'); } };
+      next();
+    }
+  },
+  {
+    id: 'pop-order', name: 'Pop Order', category: 'Speed', icon: '🎈', color: '#f97316',
+    skill: 'Hand-Eye Coordination',
+    desc: 'Pop scattered numbered bubbles from 1 to N as quickly as you can. Boosts visual processing speed and hand-eye coordination.',
+    init(el, lvl, onWin) {
+      const total = 4 + lvl * 2;
+      let cur = 1, start = Date.now();
+      el.innerHTML = `<div class="sub-hint" style="margin-bottom:8px">Pop next: <b id="poN">1</b> / ${total}</div><div id="poArea" style="position:relative;width:100%;height:260px;background:#f8fafc;border-radius:18px;border:1.5px dashed #cbd5e1"></div>`;
+      const area = el.querySelector('#poArea'), nEl = el.querySelector('#poN');
+      for (let i = 1; i <= total; i++) {
+        const b = document.createElement('button');
+        b.textContent = i;
+        b.style.cssText = `position:absolute;width:46px;height:46px;border-radius:50%;border:none;background:hsl(${(i*40)%360},80%,55%);color:#fff;font-weight:900;font-size:1.1rem;cursor:pointer;left:${rand(6, 78)}%;top:${rand(6, 76)}%;box-shadow:0 4px 10px rgba(0,0,0,0.18)`;
+        b.onclick = () => {
+          if (i === cur) {
+            sfxGood(); b.remove(); cur++;
+            if (cur > total) {
+              const sec = ((Date.now() - start) / 1000).toFixed(1);
+              onWin(3, `Popped all in ${sec}s!`);
+            } else nEl.textContent = cur;
+          } else sfxBad();
+        };
+        area.appendChild(b);
+      }
+    }
+  },
+  {
+    id: 'reflex-tap', name: 'Reflex Tap', category: 'Speed', icon: '⏱️', color: '#ef4444',
+    skill: 'Reaction Time & Alertness',
+    desc: 'Wait patiently for the pad to turn GREEN and tap instantly without false-starting. Measures raw reaction time and alertness.',
+    init(el, lvl, onWin, onFail) {
+      let stateR = 'wait', t0 = 0;
+      const goal = Math.max(240, 520 - lvl * 55);
+      el.innerHTML = `
+        <div class="sub-hint" id="rtHint">Wait for GREEN... (Target: &lt;${goal}ms)</div>
+        <button id="rtPad" style="width:200px;height:180px;border-radius:28px;border:none;background:#f43f5e;color:#fff;font-weight:900;font-size:1.4rem;margin-top:16px;cursor:pointer">WAIT</button>
+      `;
+      const pad = el.querySelector('#rtPad'), hint = el.querySelector('#rtHint');
+      setGameTimeout(() => {
+        stateR = 'go'; t0 = performance.now();
+        pad.style.background = '#10b981'; pad.textContent = 'TAP NOW!';
+      }, rand(1200, 3200));
+      pad.onclick = () => {
+        if (stateR === 'wait') { sfxBad(); onFail('Too early! Wait for green.'); }
+        else if (stateR === 'go') {
+          const ms = Math.round(performance.now() - t0);
+          sfxWin();
+          onWin(ms <= goal ? 3 : ms <= goal * 1.4 ? 2 : 1, `Reaction: ${ms}ms!`);
+        }
+      };
+    }
+  },
+
+  /* ---------- 21–25: SPATIAL & VISUAL REASONING ---------- */
+  {
+    id: 'path-finder', name: 'Path Finder', category: 'Spatial', icon: '🗺️', color: '#10b981',
+    skill: 'Visual-Motor Planning',
+    desc: 'Guide the rocket to the finish flag by tapping adjacent tiles step by step. Enhances spatial navigation and visual-motor planning.',
+    init(el, lvl, onWin) {
+      const size = lvl <= 2 ? 3 : 4;
+      let pos = 0, goal = size * size - 1;
+      el.innerHTML = `
+        <div class="sub-hint" style="margin-bottom:8px">Move 🚀 to 🏁 by tapping adjacent tiles!</div>
+        <div class="grid-board" id="pfGrid" style="grid-template-columns:repeat(${size},1fr);max-width:260px"></div>
+      `;
+      const grid = el.querySelector('#pfGrid');
+      function render() {
+        grid.innerHTML = '';
+        for (let i = 0; i < size * size; i++) {
+          const b = document.createElement('button');
+          b.className = 'tile-btn';
+          if (i === pos) { b.style.background = '#d1fae5'; b.textContent = '🚀'; }
+          else if (i === goal) { b.style.background = '#fef3c7'; b.textContent = '🏁'; }
+          b.onclick = () => {
+            const r1 = Math.floor(pos / size), c1 = pos % size;
+            const r2 = Math.floor(i / size), c2 = i % size;
+            if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1) {
+              sfxTap(); pos = i; render();
+              if (pos === goal) onWin(3, 'Reached the goal!');
+            } else sfxBad();
+          };
+          grid.appendChild(b);
+        }
+      }
+      render();
+    }
+  },
+  {
+    id: 'mirror-match', name: 'Mirror Match', category: 'Spatial', icon: '🪞', color: '#059669',
+    skill: 'Symmetry & Visualization',
+    desc: 'Pick the exact left-to-right mirror reflection of the target pattern. Develops spatial visualization and symmetry recognition.',
+    init(el, lvl, onWin, onFail) {
+      const pat = Array.from({ length: 9 }, () => Math.random() < 0.45 ? 1 : 0);
+      if (!pat.includes(1)) pat[0] = 1;
+      const mirror = p => [p[2],p[1],p[0], p[5],p[4],p[3], p[8],p[7],p[6]];
+      const correct = mirror(pat);
+      const makeMini = p => `<div style="display:grid;grid-template-columns:repeat(3,14px);gap:3px">${p.map(v=>`<div style="width:14px;height:14px;border-radius:3px;background:${v?'#10b981':'#e2e8f0'}"></div>`).join('')}</div>`;
+      el.innerHTML = `
+        <div class="sub-hint">Mirror this pattern left-to-right:</div>
+        <div style="margin:14px 0;padding:10px;background:#f8fafc;border-radius:14px;border:1.5px solid #cbd5e1">${makeMini(pat)}</div>
+        <div class="choice-grid" id="mmOpts" style="max-width:260px"></div>
+      `;
+      const opts = shuffle([
+        { p: correct, ok: true },
+        { p: pat, ok: false },
+        { p: [...pat].reverse(), ok: false },
+        { p: correct.map((v,i)=>i===4?1-v:v), ok: false }
+      ]);
+      const box = el.querySelector('#mmOpts');
+      opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-soft'; b.style.padding = '12px'; b.innerHTML = makeMini(o.p);
+        b.onclick = () => { if (o.ok) { sfxGood(); onWin(3, 'Mirror matched!'); } else { sfxBad(); onFail('Not the mirror image!'); } };
+        box.appendChild(b);
+      });
+    }
+  },
+  {
+    id: 'tile-slider', name: 'Tile Slider', category: 'Spatial', icon: '🧱', color: '#14b8a6',
+    skill: 'Sequential Spatial Planning',
+    desc: 'Slide numbered tiles into the blank slot until they sit in ascending order. Builds look-ahead spatial planning.',
+    init(el, lvl, onWin) {
+      const size = lvl <= 2 ? 2 : 3;
+      const total = size * size;
+      let board = Array.from({ length: total }, (_, i) => (i + 1) % total);
+      let empty = total - 1;
+      for (let k = 0; k < 4 + lvl * 4; k++) {
+        const r = Math.floor(empty / size), c = empty % size;
+        const nbs = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([nr,nc])=>nr>=0&&nr<size&&nc>=0&&nc<size).map(([nr,nc])=>nr*size+nc);
+        const pickI = pick(nbs);
+        [board[empty], board[pickI]] = [board[pickI], board[empty]];
+        empty = pickI;
+      }
+      el.innerHTML = `<div class="sub-hint" style="margin-bottom:8px">Tap tiles next to the blank slot</div><div class="grid-board" id="tsGrid" style="grid-template-columns:repeat(${size},1fr);max-width:250px"></div>`;
+      const grid = el.querySelector('#tsGrid');
+      function render() {
+        grid.innerHTML = '';
+        board.forEach((v, i) => {
+          const b = document.createElement('button');
+          b.className = 'tile-btn';
+          if (v === 0) { b.style.background = '#e2e8f0'; b.style.border = 'none'; }
+          else { b.textContent = v; b.style.background = '#ccfbf1'; b.style.color = '#0f766e'; }
+          b.onclick = () => {
+            const r1 = Math.floor(i/size), c1 = i%size, r2 = Math.floor(empty/size), c2 = empty%size;
+            if (Math.abs(r1-r2)+Math.abs(c1-c2) === 1) {
+              sfxTap(); [board[empty], board[i]] = [board[i], board[empty]]; empty = i; render();
+              if (board.every((x, idx) => x === (idx + 1) % total)) onWin(3, 'Tiles aligned!');
+            }
+          };
+          grid.appendChild(b);
+        });
+      }
+      render();
+    }
+  },
+  {
+    id: 'shape-rotate', name: 'Shape Rotate', category: 'Spatial', icon: '📐', color: '#0d9488',
+    skill: 'Mental Rotation',
+    desc: 'Choose which option matches the target shape rotated 90° clockwise. Strengthens mental rotation and geometric intuition.',
+    init(el, lvl, onWin, onFail) {
+      const shapes = ['▲','➤','⬟','⬢','⯁','⬈'];
+      const s = pick(shapes);
+      const base = rand(0, 3) * 90;
+      const target = (base + 90) % 360;
+      el.innerHTML = `
+        <div class="sub-hint">Which matches this rotated <b>90° ↻</b>?</div>
+        <div style="font-size:4rem;margin:18px 0;transform:rotate(${base}deg);color:#0d9488">${s}</div>
+        <div class="choice-grid" id="srOpts" style="max-width:260px"></div>
+      `;
+      const box = el.querySelector('#srOpts');
+      shuffle([0,90,180,270]).forEach(deg => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-soft'; b.style.fontSize = '2.2rem';
+        b.innerHTML = `<span style="display:inline-block;transform:rotate(${deg}deg)">${s}</span>`;
+        b.onclick = () => {
+          if (deg === target) { sfxGood(); onWin(3, 'Spot-on rotation!'); }
+          else { sfxBad(); onFail('Wrong rotation angle!'); }
+        };
+        box.appendChild(b);
+      });
+    }
+  },
+  {
+    id: 'pattern-complete', name: 'Pattern Complete', category: 'Spatial', icon: '🔲', color: '#16a34a',
+    skill: 'Matrix Reasoning',
+    desc: 'Analyze the row and column rules to pick the missing symbol for the matrix. Trains abstract matrix reasoning.',
+    init(el, lvl, onWin, onFail) {
+      const syms = shuffle(['●','■','▲']);
+      const cols = shuffle(['#ef4444','#3b82f6','#10b981']);
+      const cells = [];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) cells.push({ s: syms[c], c: cols[r] });
+      const ans = cells[8];
+      el.innerHTML = `
+        <div class="sub-hint" style="margin-bottom:8px">Pick the missing piece for <b>?</b></div>
+        <div class="grid-board" style="grid-template-columns:repeat(3,1fr);max-width:190px;margin-bottom:14px">
+          ${cells.map((x,i)=> i===8 ? `<div class="tile-btn" style="background:#fef3c7">?</div>` : `<div class="tile-btn" style="color:${x.c};font-size:1.5rem">${x.s}</div>`).join('')}
+        </div>
+        <div class="choice-grid" id="pcOpts" style="max-width:260px"></div>
+      `;
+      const box = el.querySelector('#pcOpts');
+      const opts = shuffle([ans, {s:syms[0],c:cols[2]}, {s:syms[1],c:cols[0]}, {s:syms[2],c:cols[1]}]);
+      opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-soft'; b.style.color = o.c; b.style.fontSize = '1.6rem'; b.textContent = o.s;
+        b.onclick = () => {
+          if (o.s === ans.s && o.c === ans.c) { sfxGood(); onWin(3, 'Matrix completed!'); }
+          else { sfxBad(); onFail('Pattern did not match!'); }
+        };
+        box.appendChild(b);
+      });
+    }
+  },
+
+  /* ---------- 26–35: v2 EXPANSION PACK ---------- */
+  {
+    id: 'treasure-grid', name: 'Treasure Grid', category: 'Logic', icon: '💎', color: '#0ea5e9',
+    skill: 'Spatial Deduction',
+    desc: 'Dig up hidden gems using the numeric distance clues left on each dug tile. Trains logical deduction over spatial coordinates.',
+    init(el, lvl, onWin, onFail) {
+      const size = lvl <= 2 ? 4 : 5;
+      const gems = Math.min(4, 1 + Math.floor(lvl / 2));
+      const targets = new Set(shuffle([...Array(size * size).keys()]).slice(0, gems));
+      let found = new Set(), digsLeft = Math.max(gems + 2, 10 - lvl);
+
+      el.innerHTML = `
+        <div class="sub-hint" id="tgHint" style="margin-bottom:8px">Gems: 0/${gems} • Digs left: ${digsLeft}</div>
+        <div class="grid-board" id="tgGrid" style="grid-template-columns:repeat(${size},1fr);max-width:260px"></div>
+      `;
+      const grid = el.querySelector('#tgGrid'), hint = el.querySelector('#tgHint');
+      for (let i = 0; i < size * size; i++) {
+        const b = document.createElement('button');
+        b.className = 'tile-btn'; b.textContent = '🟫'; b.style.background = '#fef3c7';
+        b.onclick = () => {
+          if (b.dataset.dug) return;
+          b.dataset.dug = '1'; digsLeft--;
+          if (targets.has(i)) {
+            sfxWin(); found.add(i); b.textContent = '💎'; b.style.background = '#d1fae5'; b.style.borderColor = '#10b981';
+          } else {
+            sfxTap();
+            const r1 = Math.floor(i / size), c1 = i % size;
+            let minD = 99;
+            targets.forEach(t => { if (!found.has(t)) minD = Math.min(minD, Math.abs(r1 - Math.floor(t / size)) + Math.abs(c1 - (t % size))); });
+            b.textContent = minD; b.style.fontSize = '0.9rem';
+            b.style.background = minD === 1 ? '#fecdd3' : minD === 2 ? '#fde68a' : '#e2e8f0';
+          }
+          hint.textContent = `Gems: ${found.size}/${gems} • Digs left: ${digsLeft}`;
+          if (found.size === gems) onWin(3, 'All treasure found!');
+          else if (digsLeft <= 0) onFail('Out of digs!');
+        };
+        grid.appendChild(b);
+      }
+    }
+  },
+  {
+    id: 'compass-hunt', name: 'Compass Hunt', category: 'Spatial', icon: '🧭', color: '#14b8a6',
+    skill: 'Directional Navigation',
+    desc: 'Follow directional arrows and hot/cold tile colors to locate the buried chest. Exercises mental navigation and coordinate tracking.',
+    init(el, lvl, onWin, onFail) {
+      const size = lvl <= 2 ? 4 : 5;
+      const goal = rand(0, size * size - 1);
+      const gr = Math.floor(goal / size), gc = goal % size;
+      let tries = Math.max(4, 10 - lvl);
+
+      el.innerHTML = `
+        <div class="sub-hint" id="chHint" style="margin-bottom:8px">Find the chest! Tries left: ${tries}</div>
+        <div class="grid-board" id="chGrid" style="grid-template-columns:repeat(${size},1fr);max-width:260px"></div>
+      `;
+      const grid = el.querySelector('#chGrid'), hint = el.querySelector('#chHint');
+      for (let i = 0; i < size * size; i++) {
+        const b = document.createElement('button');
+        b.className = 'tile-btn'; b.textContent = '?';
+        b.onclick = () => {
+          if (b.dataset.used) return;
+          b.dataset.used = '1'; tries--;
+          if (i === goal) { sfxWin(); b.textContent = '💰'; b.style.background = '#d1fae5'; return onWin(3, 'Treasure chest uncovered!'); }
+          sfxTap();
+          const r = Math.floor(i / size), c = i % size;
+          const dr = gr - r, dc = gc - c;
+          const arrow = Math.abs(dr) >= Math.abs(dc) ? (dr > 0 ? '⬇️' : '⬆️') : (dc > 0 ? '➡️' : '⬅️');
+          const d = Math.abs(dr) + Math.abs(dc);
+          b.textContent = arrow;
+          b.style.background = d === 1 ? '#fda4af' : d === 2 ? '#fcd34d' : '#bae6fd';
+          hint.textContent = `Tries left: ${tries}`;
+          if (tries <= 0) onFail('Chest stayed hidden!');
+        };
+        grid.appendChild(b);
+      }
+    }
+  },
+  {
+    id: 'spot-diff', name: 'Spot Difference', category: 'Focus', icon: '👀', color: '#f43f5e',
+    skill: 'Visual Detail Scanning',
+    desc: 'Compare the two side-by-side emoji grids and tap the single tile that differs. Sharpens detail-oriented visual scanning.',
+    init(el, lvl, onWin, onFail) {
+      const pool = ['🍎','🍋','🍇','🍒','🥝','🍑','🍉','🍓','🍍','🥥','🥑','🍌'];
+      const size = lvl <= 2 ? 3 : 4;
+      const rounds = 2 + Math.min(3, lvl);
+      let r = 0;
+
+      el.innerHTML = `
+        <div class="sub-hint" id="sdHint" style="margin-bottom:8px">Tap the DIFFERENT tile (1/${rounds})</div>
+        <div class="side-grids">
+          <div class="mini-grid" id="sdA" style="grid-template-columns:repeat(${size},1fr)"></div>
+          <div class="mini-grid" id="sdB" style="grid-template-columns:repeat(${size},1fr)"></div>
+        </div>
+      `;
+      const gA = el.querySelector('#sdA'), gB = el.querySelector('#sdB'), hint = el.querySelector('#sdHint');
+      function next() {
+        if (r >= rounds) return onWin(3, 'Sharp observation!');
+        hint.textContent = `Tap the DIFFERENT tile (${r + 1}/${rounds})`;
+        const base = Array.from({ length: size * size }, () => pick(pool));
+        const diffIdx = rand(0, size * size - 1);
+        let alt = pick(pool);
+        while (alt === base[diffIdx]) alt = pick(pool);
+        const mod = [...base]; mod[diffIdx] = alt;
+        gA.innerHTML = ''; gB.innerHTML = '';
+        const sz = size === 3 ? '36px' : '28px';
+        base.forEach((em, i) => {
+          const d1 = document.createElement('div');
+          d1.className = 'tile-btn'; d1.style.width = d1.style.height = sz; d1.style.fontSize = size === 3 ? '1.15rem' : '0.95rem';
+          d1.textContent = em; gA.appendChild(d1);
+          const b2 = document.createElement('button');
+          b2.className = 'tile-btn'; b2.style.width = b2.style.height = sz; b2.style.fontSize = size === 3 ? '1.15rem' : '0.95rem';
+          b2.textContent = mod[i];
+          b2.onclick = () => {
+            if (i === diffIdx) { sfxGood(); r++; next(); }
+            else { sfxBad(); onFail('Not the different tile!'); }
+          };
+          gB.appendChild(b2);
+        });
+      }
+      next();
+    }
+  },
+  {
+    id: 'tile-match-trio', name: 'Tile Trio', category: 'Spatial', icon: '🀄', color: '#10b981',
+    skill: 'Grouping & Attention',
+    desc: 'Select three identical symbols in a row to clear them from the board. Adds a higher attention and grouping load to matching.',
+    init(el, lvl, onWin, onFail) {
+      const syms = ['🔴','🔵','🟢','🟡','🟣','🟠'].slice(0, Math.min(6, 2 + lvl));
+      const cards = shuffle(syms.flatMap(s => [s, s, s]));
+      let picked = [], cleared = 0;
+
+      el.innerHTML = `
+        <div class="sub-hint" id="tmtHint" style="margin-bottom:8px">Tap 3 matching tiles! (${cleared}/${cards.length})</div>
+        <div class="grid-board" id="tmtGrid" style="grid-template-columns:repeat(3,1fr);max-width:250px;aspect-ratio:auto"></div>
+      `;
+      const grid = el.querySelector('#tmtGrid'), hint = el.querySelector('#tmtHint');
+      cards.forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'tile-btn'; b.style.height = '44px'; b.style.fontSize = '1.35rem'; b.textContent = s;
+        b.onclick = () => {
+          if (b.dataset.done || picked.includes(b)) return;
+          if (picked.length > 0 && picked[0].textContent !== s) { sfxBad(); onFail('Must pick 3 matching tiles!'); return; }
+          sfxTap(); picked.push(b); b.style.background = '#e0e7ff'; b.style.borderColor = '#6366f1';
+          if (picked.length === 3) {
+            sfxGood();
+            picked.forEach(x => { x.dataset.done = '1'; x.style.visibility = 'hidden'; });
+            cleared += 3; picked = [];
+            hint.textContent = `Tap 3 matching tiles! (${cleared}/${cards.length})`;
+            if (cleared >= cards.length) onWin(3, 'Board cleared!');
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+  },
+  {
+    id: 'block-fit', name: 'Block Fit', category: 'Spatial', icon: '🧱', color: '#059669',
+    skill: 'Geometric Packing',
+    desc: 'Tap the open gaps in the glowing row to fit blocks and complete the line. Strengthens geometric packing and spatial awareness.',
+    init(el, lvl, onWin) {
+      const size = 4;
+      const targetRow = rand(1, 2);
+      const board = Array(size * size).fill(0);
+      const need = lvl <= 2 ? 2 : 3;
+      const gaps = shuffle([0,1,2,3]).slice(0, need);
+      for (let c = 0; c < size; c++) if (!gaps.includes(c)) board[targetRow * size + c] = 1;
+      let filled = 0;
+
+      el.innerHTML = `
+        <div class="sub-hint" id="bfHint" style="margin-bottom:8px">Fill ${need} gap${need>1?'s':''} in the glowing row!</div>
+        <div class="grid-board" id="bfGrid" style="grid-template-columns:repeat(4,1fr);max-width:240px"></div>
+      `;
+      const grid = el.querySelector('#bfGrid'), hint = el.querySelector('#bfHint');
+      board.forEach((v, i) => {
+        const r = Math.floor(i / size), c = i % size;
+        const b = document.createElement('button');
+        b.className = 'tile-btn';
+        if (v === 1) { b.style.background = '#10b981'; b.style.borderColor = '#059669'; }
+        else if (r === targetRow) { b.style.background = '#fef9c3'; b.style.borderColor = '#f59e0b'; b.textContent = '+'; }
+        b.onclick = () => {
+          if (r === targetRow && v === 0 && !b.dataset.ok) {
+            sfxGood(); b.dataset.ok = '1'; b.style.background = '#10b981'; b.style.borderColor = '#059669'; b.textContent = '';
+            filled++;
+            hint.textContent = `Fill ${need - filled} more gap${need-filled===1?'':'s'}!`;
+            if (filled === need) onWin(3, 'Line cleared!');
+          } else if (r !== targetRow) sfxBad();
+        };
+        grid.appendChild(b);
+      });
+    }
+  },
+  {
+    id: 'color-stack', name: 'Color Stack', category: 'Logic', icon: '🎨', color: '#0284c7',
+    skill: 'Strategic Alignment',
+    desc: 'Cycle tile colors so every column matches the color dot at the top. Builds strategic alignment and planning.',
+    init(el, lvl, onWin) {
+      const cols = 3, rows = lvl <= 2 ? 2 : 3;
+      const palette = ['#ef4444','#3b82f6','#10b981'];
+      const stateG = Array.from({ length: rows * cols }, () => rand(0, 2));
+      if (stateG.every((v, i) => v === (i % cols))) stateG[0] = (stateG[0] + 1) % 3;
+
+      el.innerHTML = `
+        <div class="sub-hint" style="margin-bottom:8px">Match each column to the top color!</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:210px;margin-bottom:6px">
+          ${palette.map(c => `<div style="height:12px;border-radius:6px;background:${c}"></div>`).join('')}
+        </div>
+        <div class="grid-board" id="csGrid" style="grid-template-columns:repeat(3,1fr);max-width:210px;aspect-ratio:auto"></div>
+      `;
+      const grid = el.querySelector('#csGrid');
+      function render() {
+        grid.innerHTML = '';
+        stateG.forEach((v, i) => {
+          const b = document.createElement('button');
+          b.className = 'tile-btn'; b.style.height = '54px'; b.style.background = palette[v]; b.style.border = 'none';
+          b.onclick = () => {
+            sfxTap(); stateG[i] = (stateG[i] + 1) % 3; render();
+            if (stateG.every((val, idx) => val === (idx % cols))) onWin(3, 'Stacks aligned!');
+          };
+          grid.appendChild(b);
+        });
+      }
+      render();
+    }
+  },
+  {
+    id: 'matrix-path', name: 'Matrix Path', category: 'Memory', icon: '👣', color: '#8b5cf6',
+    skill: 'Sequential Spatial Memory',
+    desc: 'Watch a glowing step-by-step route appear on the grid and trace it in exact order. Trains sequential spatial memory.',
+    init(el, lvl, onWin, onFail) {
+      const size = lvl <= 2 ? 3 : 4;
+      const len = 3 + lvl;
+      let path = [rand(0, size * size - 1)];
+      while (path.length < len) {
+        const last = path[path.length - 1];
+        const r = Math.floor(last / size), c = last % size;
+        const nbs = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]
+          .filter(([nr,nc]) => nr>=0 && nr<size && nc>=0 && nc<size)
+          .map(([nr,nc]) => nr*size+nc).filter(x => !path.includes(x));
+        if (!nbs.length) break;
+        path.push(pick(nbs));
+      }
+      let userIdx = 0, phase = 'show';
+
+      el.innerHTML = `
+        <div class="sub-hint" id="mpHint" style="margin-bottom:8px">Watch the glowing path!</div>
+        <div class="grid-board" id="mpGrid" style="grid-template-columns:repeat(${size},1fr);max-width:250px"></div>
+      `;
+      const grid = el.querySelector('#mpGrid'), hint = el.querySelector('#mpHint');
+      const cells = [];
+      for (let i = 0; i < size * size; i++) {
+        const b = document.createElement('button');
+        b.className = 'tile-btn';
+        b.onclick = () => {
+          if (phase !== 'pick') return;
+          if (i === path[userIdx]) {
+            sfxGood(); b.style.background = '#10b981'; b.textContent = userIdx + 1; userIdx++;
+            if (userIdx === path.length) onWin(3, 'Path memorized!');
+          } else { sfxBad(); b.style.background = '#f43f5e'; onFail('Off the path!'); }
+        };
+        grid.appendChild(b); cells.push(b);
+      }
+      path.forEach((idx, k) => {
+        setGameTimeout(() => {
+          cells[idx].style.background = '#8b5cf6'; cells[idx].textContent = k + 1; sfxTap();
+        }, 300 + k * 420);
+      });
+      setGameTimeout(() => {
+        cells.forEach(c => { c.style.background = '#f8fafc'; c.textContent = ''; });
+        phase = 'pick'; hint.textContent = `Tap the ${path.length}-step path in order!`;
+      }, 650 + path.length * 420);
+    }
+  },
+  {
+    id: 'word-scramble', name: 'Word Scramble', category: 'Words', icon: '🔤', color: '#ec4899',
+    skill: 'Lexical Retrieval',
+    desc: 'Tap the scrambled letters in order to uncover the hidden brain-training word. Improves lexical retrieval and anagram recognition.',
+    init(el, lvl, onWin, onFail) {
+      const bank = [
+        ['FOCUS','BRAIN','LOGIC','QUIET','SHARP'],
+        ['MEMORY','PUZZLE','SPARK','SOLVE','THINK'],
+        ['PATTERN','CLARITY','ALERT','MENTAL','REFLEX'],
+        ['STRATEGY','CONCENTRATE','INSIGHT','MINDFUL','BALANCE'],
+        ['COGNITION','ATTENTION','PRECISION','DISCIPLINE','ALGORITHM']
+      ];
+      const word = pick(bank[lvl - 1]);
+      let scrambled = shuffle(word.split(''));
+      if (scrambled.join('') === word) scrambled.reverse();
+      let built = '';
+
+      el.innerHTML = `
+        <div class="sub-hint">Tap letters in order to spell the word:</div>
+        <div class="big-prompt" id="wsBuilt" style="min-height:42px;margin:12px 0;color:#db2777;letter-spacing:3px">_</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:300px" id="wsLetters"></div>
+        <button class="btn btn-soft btn-sm" id="wsClear" style="margin-top:12px">Clear</button>
+      `;
+      const builtEl = el.querySelector('#wsBuilt'), box = el.querySelector('#wsLetters');
+      const btns = scrambled.map(ch => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-soft'; b.style.padding = '8px 12px'; b.style.fontSize = '1rem'; b.textContent = ch;
+        b.onclick = () => {
+          if (b.disabled) return;
+          sfxTap(); b.disabled = true; b.style.opacity = '0.35';
+          built += ch; builtEl.textContent = built;
+          if (built.length === word.length) {
+            if (built === word) onWin(3, `Spelled ${word}!`);
+            else { sfxBad(); onFail(`Word was ${word}`); }
+          }
+        };
+        box.appendChild(b); return b;
+      });
+      el.querySelector('#wsClear').onclick = () => {
+        sfxTap(); built = ''; builtEl.textContent = '_';
+        btns.forEach(b => { b.disabled = false; b.style.opacity = '1'; });
+      };
+    }
+  },
+  {
+    id: 'missing-vowel', name: 'Missing Vowel', category: 'Words', icon: '🅰️', color: '#db2777',
+    skill: 'Verbal Pattern Completion',
+    desc: 'Choose the missing vowel (A, E, I, O, U) to complete each word. Trains verbal pattern completion and fluency.',
+    init(el, lvl, onWin, onFail) {
+      const words = ['BRAIN','FOCUS','SPARK','LOGIC','SHARP','QUIET','THINK','SOLVE','SMART','ALERT','CALM','MIND'];
+      const rounds = 3 + Math.min(3, lvl);
+      let r = 0;
+
+      el.innerHTML = `
+        <div class="sub-hint" id="mvHint">Word 1 / ${rounds}</div>
+        <div class="big-prompt" id="mvWord" style="margin:18px 0;letter-spacing:4px;color:#be185d"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center" id="mvBtns"></div>
+      `;
+      const hint = el.querySelector('#mvHint'), wEl = el.querySelector('#mvWord'), btns = el.querySelector('#mvBtns');
+      function next() {
+        if (r >= rounds) return onWin(3, 'Word master!');
+        hint.textContent = `Word ${r + 1} / ${rounds}`;
+        const w = pick(words);
+        const vIdx = w.split('').map((c,i)=>'AEIOU'.includes(c)?i:-1).filter(i=>i>=0);
+        const miss = pick(vIdx);
+        const ans = w[miss];
+        wEl.textContent = w.slice(0, miss) + '_' + w.slice(miss + 1);
+        btns.innerHTML = '';
+        ['A','E','I','O','U'].forEach(v => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-soft'; b.style.width = '48px'; b.textContent = v;
+          b.onclick = () => {
+            if (v === ans) { sfxGood(); r++; next(); }
+            else { sfxBad(); onFail(`Word was ${w}`); }
+          };
+          btns.appendChild(b);
+        });
+      }
+      next();
+    }
+  },
+  {
+    id: 'word-chain', name: 'Word Chain', category: 'Words', icon: '🔗', color: '#be185d',
+    skill: 'Associative Verbal Focus',
+    desc: 'Pick the word that begins with the last letter of the current word. Builds associative thinking and sustained verbal focus.',
+    init(el, lvl, onWin, onFail) {
+      const pool = ['APPLE','EAGLE','EARTH','HEART','TIGER','ROBOT','TRAIN','NIGHT','TABLE','ENERGY','YACHT','CLOUD','DREAM','MUSIC','CLOCK','KITE'];
+      const rounds = 3 + Math.min(3, lvl);
+      let r = 0, cur = pick(pool);
+
+      el.innerHTML = `
+        <div class="sub-hint" id="wcHint">Link 1 / ${rounds} — starts with last letter!</div>
+        <div class="big-prompt" id="wcWord" style="margin:16px 0;color:#9d174d"></div>
+        <div class="choice-grid" id="wcBtns"></div>
+      `;
+      const hint = el.querySelector('#wcHint'), wEl = el.querySelector('#wcWord'), btns = el.querySelector('#wcBtns');
+      function next() {
+        if (r >= rounds) return onWin(3, 'Chain complete!');
+        const need = cur[cur.length - 1];
+        hint.innerHTML = `Link ${r + 1}/${rounds} — starts with <b>${need}</b>`;
+        wEl.textContent = cur;
+        const ok = pool.find(w => w[0] === need && w !== cur) || 'ENERGY';
+        const distract = shuffle(pool.filter(w => w[0] !== need && w !== cur)).slice(0, 3);
+        btns.innerHTML = '';
+        shuffle([ok, ...distract]).forEach(opt => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-soft'; b.textContent = opt;
+          b.onclick = () => {
+            if (opt[0] === need) { sfxGood(); cur = opt; r++; next(); }
+            else { sfxBad(); onFail(`Needed a word starting with ${need}`); }
+          };
+          btns.appendChild(b);
+        });
+      }
+      next();
+    }
+  }
+];
+/* =========================================================
+   UI RENDERING & NAVIGATION
+========================================================= */
+const mainView = document.getElementById('mainView');
+const backBtn = document.getElementById('backBtn');
+const hdrInfoBtn = document.getElementById('hdrInfoBtn');
+const bottomNav = document.getElementById('bottomNav');
+
+function updateHeader() {
+  document.getElementById('hdrStreak').textContent = state.streak;
+  document.getElementById('hdrStars').textContent = getTotalStars();
+  document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
+}
+document.getElementById('soundBtn').onclick = () => {
+  state.sound = !state.sound; saveState(); if (state.sound) sfxTap();
+};
+document.getElementById('themeBtn').onclick = () => {
+  sfxTap(); showDisplaySettingsSheet();
+};
+hdrInfoBtn.onclick = () => {
+  if (activeGame) { sfxTap(); showGameInfoSheet(activeGame.id, false); }
+};
+backBtn.onclick = () => { sfxTap(); exitGame(); };
+
+function showDisplaySettingsSheet() {
+  const old = document.getElementById('displaySheetBackdrop');
+  if (old) old.remove();
+  const bd = document.createElement('div');
+  bd.id = 'displaySheetBackdrop';
+  bd.className = 'sheet-backdrop';
+  bd.innerHTML = `
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <div style="font-weight:900;font-size:1.05rem;color:var(--text)">Display Settings</div>
+      <div class="sub-hint" style="text-align:left">Background Color</div>
+      <div class="theme-swatches">
+        ${BG_THEMES.map(t => `<button class="swatch-btn ${state.theme === t.id ? 'active' : ''}" data-theme="${t.id}" style="background:${t.app}">${t.name}</button>`).join('')}
+      </div>
+      <div class="sub-hint" style="text-align:left;margin-top:4px">Font Size</div>
+      <div class="font-ctrl-row">
+        <button class="btn btn-soft btn-sm" id="fontDec">A−</button>
+        <div style="font-weight:900;font-size:0.95rem" id="fontVal">${state.fontScale || 100}%</div>
+        <button class="btn btn-soft btn-sm" id="fontInc">A+</button>
+        <button class="btn btn-soft btn-sm" id="fontReset">Reset</button>
+      </div>
+      <button class="btn btn-primary" id="dispClose" style="margin-top:4px">Done</button>
+    </div>
+  `;
+  bd.onclick = e => { if (e.target === bd) bd.remove(); };
+  bd.querySelector('#dispClose').onclick = () => { sfxTap(); bd.remove(); };
+  bd.querySelectorAll('.swatch-btn').forEach(btn => {
+    btn.onclick = () => {
+      sfxTap();
+      state.theme = btn.dataset.theme;
+      applyDisplaySettings(); saveState();
+      bd.querySelectorAll('.swatch-btn').forEach(x => x.classList.toggle('active', x.dataset.theme === state.theme));
+    };
+  });
+  const updateFont = val => {
+    state.fontScale = Math.min(130, Math.max(85, val));
+    applyDisplaySettings(); saveState();
+    bd.querySelector('#fontVal').textContent = `${state.fontScale}%`;
+  };
+  bd.querySelector('#fontDec').onclick = () => { sfxTap(); updateFont((state.fontScale || 100) - 5); };
+  bd.querySelector('#fontInc').onclick = () => { sfxTap(); updateFont((state.fontScale || 100) + 5); };
+  bd.querySelector('#fontReset').onclick = () => { sfxTap(); updateFont(100); };
+  document.getElementById('app').appendChild(bd);
+}
+document.getElementById('soundBtn').onclick = () => {
+  state.sound = !state.sound; saveState(); if (state.sound) sfxTap();
+};
+backBtn.onclick = () => { sfxTap(); exitGame(); };
+
+bottomNav.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => {
+    sfxTap();
+    currentTab = btn.dataset.tab;
+    exitGame();
+  };
+});
+
+function setNavActive() {
+  bottomNav.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === currentTab));
+}
+
+function exitGame() {
+  cleanupTimers();
+  activeGame = null;
+  backBtn.style.display = 'none';
+  hdrInfoBtn.style.display = 'none';
+  bottomNav.style.display = 'flex';
+  const oldSheet = document.getElementById('infoSheetBackdrop');
+  if (oldSheet) oldSheet.remove();
+  mainView.classList.remove('no-scroll');
+  document.getElementById('hdrTitle').innerHTML = `
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="url(#g1)"/><path d="M8 12.5L10.8 15.2L16.2 9" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="g1" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs></svg>
+    <span>FocusPop</span>`;
+  setNavActive();
+  if (currentTab === 'games') renderGamesTab();
+  else if (currentTab === 'daily') renderDailyTab();
+  else renderStatsTab();
+}
+
+function renderGamesTab() {
+  const filtered = currentCat === 'All' ? GAMES : GAMES.filter(g => g.category === currentCat);
+  mainView.innerHTML = `
+    <div class="cat-bar">
+      ${CATEGORIES.map(c => `<button class="cat-pill ${currentCat === c ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('')}
+    </div>
+    <div class="games-grid">
+      ${filtered.map(g => {
+        const st = getTotalStarsForGame(g.id);
+        return `
+          <div class="game-card" data-id="${g.id}">
+            <button class="info-dot-btn" data-info="${g.id}" aria-label="About ${g.name}">i</button>
+            <span class="cat-dot" style="background:${CAT_COLORS[g.category]}"></span>
+            <div class="game-icon" style="background:${g.color}">${g.icon}</div>
+            <div class="game-title">${g.name}</div>
+            <div class="game-stars">⭐ ${st}/15</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+  mainView.querySelectorAll('.cat-pill').forEach(p => {
+    p.onclick = () => { sfxTap(); currentCat = p.dataset.cat; renderGamesTab(); };
+  });
+  mainView.querySelectorAll('.info-dot-btn').forEach(btn => {
+    btn.onclick = (e) => { e.stopPropagation(); sfxTap(); showGameInfoSheet(btn.dataset.info, true); };
+  });
+  mainView.querySelectorAll('.game-card').forEach(card => {
+    card.onclick = () => { sfxTap(); openGame(card.dataset.id, 1); };
+  });
+}
+
+function renderDailyTab() {
+  if (state.dailyDate !== todayStr() || state.dailyGames.length !== 3) {
+    state.dailyDate = todayStr();
+    state.dailyGames = shuffle(GAMES.map(g => g.id)).slice(0, 3);
+    state.dailyDone = [];
+    saveState();
+  }
+  const doneCount = state.dailyDone.length;
+  mainView.innerHTML = `
+    <div class="card" style="background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;border:none">
+      <div style="font-size:0.78rem;font-weight:800;opacity:0.9;text-transform:uppercase">Daily Focus Workout</div>
+      <div style="font-size:1.5rem;font-weight:900;margin:4px 0">${doneCount}/3 Completed</div>
+      <div style="font-size:0.85rem;opacity:0.9">Finish 3 quick games today to keep your 🔥 ${state.streak}-day streak alive!</div>
+    </div>
+    ${state.dailyGames.map((id, idx) => {
+      const g = GAMES.find(x => x.id === id);
+      const isDone = state.dailyDone.includes(id);
+      return `
+        <div class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer" data-id="${g.id}">
+          <div class="game-icon" style="background:${g.color};flex-shrink:0">${g.icon}</div>
+          <div style="flex:1">
+            <div style="font-weight:800;font-size:0.95rem">${idx + 1}. ${g.name}</div>
+            <div style="font-size:0.78rem;color:var(--muted)">${g.desc}</div>
+          </div>
+          <div style="font-size:1.3rem">${isDone ? '✅' : '▶️'}</div>
+        </div>
+      `;
+    }).join('')}
+  `;
+  mainView.querySelectorAll('.card[data-id]').forEach(c => {
+    c.onclick = () => { sfxTap(); openGame(c.dataset.id, 1); };
+  });
+}
+
+function renderStatsTab() {
+  const totalStars = getTotalStars();
+  const maxStars = GAMES.length * 15;
+  mainView.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-val">${totalStars}</div><div class="stat-lbl">⭐ Stars</div></div>
+      <div class="stat-box"><div class="stat-val">${state.xp}</div><div class="stat-lbl">⚡ XP</div></div>
+      <div class="stat-box"><div class="stat-val">${state.streak}</div><div class="stat-lbl">🔥 Streak</div></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:900;font-size:1rem;margin-bottom:12px">Progress by Category</div>
+      ${['Focus','Memory','Logic','Speed','Spatial','Words'].map(cat => {
+        const gs = GAMES.filter(g => g.category === cat);
+        const earned = gs.reduce((a, g) => a + getTotalStarsForGame(g.id), 0);
+        const max = gs.length * 15;
+        const pct = max ? Math.round((earned / max) * 100) : 0;
+        return `
+          <div class="cat-prog">
+            <div class="cat-prog-top"><span>${cat}</span><span>${earned}/${max} ⭐ (${pct}%)</span></div>
+            <div class="bar-bg"><div class="bar-fg" style="width:${pct}%;background:${CAT_COLORS[cat]}"></div></div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px">Overall Mastery: <b>${Math.round((totalStars/maxStars)*100)}%</b></div>
+      <button class="btn btn-soft btn-sm" id="resetBtn">Reset Progress</button>
+    </div>
+  `;
+  const rb = mainView.querySelector('#resetBtn');
+  if (rb) rb.onclick = () => {
+    if (confirm('Reset all FocusPop stars and XP?')) {
+      state = defaultState(); saveState(); renderStatsTab();
+    }
+  };
+}
+
+function openGame(gameId, lvl = 1) {
+  cleanupTimers();
+  activeGame = GAMES.find(g => g.id === gameId);
+  activeLevel = lvl;
+  backBtn.style.display = 'flex';
+  hdrInfoBtn.style.display = 'flex';
+  bottomNav.style.display = 'none';
+  mainView.classList.add('no-scroll');
+  document.getElementById('hdrTitle').innerHTML = `<span>${activeGame.icon} ${activeGame.name}</span>`;
+
+  renderGameShell();
+}
+
+function renderGameShell() {
+  mainView.innerHTML = `
+    <div class="game-shell">
+      <div class="game-info-banner">
+        <div class="skill-badge">🧠 ${activeGame.skill}</div>
+        <div class="game-info-text">${activeGame.desc}</div>
+      </div>
+      <div class="level-bar">
+        ${[1,2,3,4,5].map(l => {
+          const st = getStars(activeGame.id, l);
+          const starsTxt = '★'.repeat(st) + '☆'.repeat(3 - st);
+          return `<button class="lvl-btn ${l === activeLevel ? 'active' : ''}" data-lvl="${l}">
+            <span>L${l}</span><span class="st">${starsTxt}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="play-area" id="playArea"></div>
+    </div>
+  `;
+  mainView.querySelectorAll('.lvl-btn').forEach(b => {
+    b.onclick = () => { sfxTap(); activeLevel = Number(b.dataset.lvl); renderGameShell(); };
+  });
+  startLevel();
+}
+
+function startLevel() {
+  cleanupTimers();
+  const area = document.getElementById('playArea');
+  area.innerHTML = '';
+  const onWin = (stars = 3, msg = 'Awesome job!') => {
+    cleanupTimers();
+    const prev = getStars(activeGame.id, activeLevel);
+    if (!state.stars[activeGame.id]) state.stars[activeGame.id] = {};
+    if (stars > prev) state.stars[activeGame.id][activeLevel] = stars;
+    state.xp += 20 + activeLevel * 10;
+    if (state.dailyGames.includes(activeGame.id) && !state.dailyDone.includes(activeGame.id)) {
+      state.dailyDone.push(activeGame.id);
+    }
+    saveState();
+    sfxWin();
+    burstConfetti();
+
+    const ov = document.createElement('div');
+    ov.className = 'overlay';
+    ov.innerHTML = `
+      <div class="result-svg">${pick(GOOD_SVGS)}</div>
+      <div style="font-size:2.1rem;line-height:1">${'⭐'.repeat(stars)}</div>
+      <div style="font-size:1.45rem;font-weight:900;color:#065f46">Level ${activeLevel} Cleared!</div>
+      <div class="sub-hint" style="font-weight:800;color:var(--text)">${pick(GOOD_MSGS)}</div>
+      <div class="sub-hint">${msg}</div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn btn-soft" id="ovReplay">Replay</button>
+        ${activeLevel < 5 ? `<button class="btn btn-success" id="ovNext">Next Level →</button>` : `<button class="btn btn-primary" id="ovBack">All Games</button>`}
+      </div>
+    `;
+    area.appendChild(ov);
+    ov.querySelector('#ovReplay').onclick = () => { sfxTap(); renderGameShell(); };
+    if (ov.querySelector('#ovNext')) ov.querySelector('#ovNext').onclick = () => { sfxTap(); activeLevel++; renderGameShell(); };
+    if (ov.querySelector('#ovBack')) ov.querySelector('#ovBack').onclick = () => { sfxTap(); exitGame(); };
+  };
+  const onFail = (msg = 'Try again!') => {
+    cleanupTimers();
+    const ov = document.createElement('div');
+    ov.className = 'overlay';
+    ov.innerHTML = `
+      <div class="result-svg">${pick(BAD_SVGS)}</div>
+      <div style="font-size:1.4rem;font-weight:900;color:#9f1239">Almost There!</div>
+      <div class="sub-hint" style="font-weight:800;color:var(--text)">${pick(BAD_MSGS)}</div>
+      <div class="sub-hint">${msg}</div>
+      <button class="btn btn-primary" id="ovRetry" style="margin-top:8px">Try Again</button>
+    `;
+    area.appendChild(ov);
+    ov.querySelector('#ovRetry').onclick = () => { sfxTap(); renderGameShell(); };
+  };
+
+  activeGame.init(area, activeLevel, onWin, onFail);
+}
+
+/* Boot */
+applyDisplaySettings();
+updateHeader();
+exitGame();
+</script>
+</body>
+</html>
