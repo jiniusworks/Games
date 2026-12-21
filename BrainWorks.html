@@ -268,12 +268,15 @@
   .bf-void { background: transparent !important; border: none !important; pointer-events: none; }
   .cw-clues {
     display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
-    font-size: 0.62rem; font-weight: 700; color: var(--muted);
-    flex: 1; min-height: 78px; max-height: 185px; overflow-y: auto;
-    width: 100%; text-align: left; padding: 3px 4px;
+    font-size: 0.68rem; font-weight: 700; color: var(--muted);
+    flex: 0 0 auto; min-height: 92px; max-height: 150px; overflow-y: auto;
+    width: 100%; text-align: left; padding: 4px 5px;
     background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+    -webkit-overflow-scrolling: touch;
   }
-  .cw-clue-chip { background: #ffffff; border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; width: 100%; text-align: left; line-height: 1.25; }
+  .cw-clue-chip { background: #ffffff; border: 1px solid var(--border); padding: 3px 6px; border-radius: 5px; width: 100%; text-align: left; line-height: 1.3; flex-shrink: 0; }
+  .cw-font-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; margin-bottom: 3px; }
+  .cw-font-ctrl { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
   .tamil-row-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; width: 100%; max-width: 340px; padding: 1px 0; overflow: visible; }
   .tamil-series-btn {
     flex: 0 0 auto; padding: 2px 4px; border-radius: 5px; border: 1px solid var(--border);
@@ -1131,7 +1134,18 @@ const GAMES = [
           return false;
         });
         const uyirmeiList = TAMIL_VOWEL_SIGNS.map(v => activeMei + v);
-        el.innerHTML = `<div class="sub-hint" style="font-size:0.6rem;margin-bottom:2px;text-align:left;width:100%">${activeWord ? `<b>${activeWord.num}${activeWord.dir}</b>: ${activeWord.clue}` : 'கட்டத்தைத் தேர்ந்தெடுக்கவும்'}</div><div class="cw-clues">${TAMIL_10X10_WORDS.map(w => `<span class="cw-clue-chip"><b>${w.num}${w.dir}</b>: ${w.clue}</span>`).join('')}</div><div class="cw-grid" id="cwG"></div><div class="tamil-row-bar" id="uyirRow"></div><div class="tamil-row-bar" id="meiRow"></div><div class="tamil-grid" id="tk" style="grid-template-columns:repeat(6,1fr);margin-top:2px;max-width:305px"></div><div style="display:flex;gap:6px;margin-top:4px;width:100%;max-width:305px"><button class="btn btn-primary btn-sm" id="cwCheck" style="flex:1">முடிந்தது / விடைகள்</button><button class="btn btn-soft btn-sm" id="cwClear">அழி</button></div><div id="cwAnswers" style="display:none;width:100%;max-width:305px;margin-top:4px;padding:6px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.62rem;text-align:left;max-height:92px;overflow-y:auto"></div>`;
+        el.innerHTML = `<div class="cw-font-bar"><div class="sub-hint" style="font-size:0.64rem;text-align:left;flex:1;min-width:0">${activeWord ? `<b>${activeWord.num}${activeWord.dir}</b>: ${activeWord.clue}` : 'கட்டத்தைத் தேர்ந்தெடுக்கவும்'}</div><div class="cw-font-ctrl"><button class="btn btn-soft btn-sm" id="cwFDec" style="padding:2px 6px;font-size:0.62rem" aria-label="Decrease font size">A−</button><span class="font-val-pill" id="cwFVal" style="min-width:34px;font-size:0.6rem;padding:1px 3px">${state.fontScale||100}%</span><button class="btn btn-soft btn-sm" id="cwFInc" style="padding:2px 6px;font-size:0.62rem" aria-label="Increase font size">A+</button></div></div><div class="cw-clues" id="cwClues">${TAMIL_10X10_WORDS.map(w => `<span class="cw-clue-chip"><b>${w.num}${w.dir}</b>: ${w.clue}</span>`).join('')}</div><div class="cw-grid" id="cwG"></div><div class="tamil-row-bar" id="uyirRow"></div><div class="tamil-row-bar" id="meiRow"></div><div class="tamil-grid" id="tk" style="grid-template-columns:repeat(6,1fr);margin-top:2px;max-width:305px"></div><div style="display:flex;gap:6px;margin-top:4px;width:100%;max-width:305px"><button class="btn btn-primary btn-sm" id="cwCheck" style="flex:1">முடிந்தது / விடைகள்</button><button class="btn btn-soft btn-sm" id="cwClear">அழி</button></div><div id="cwAnswers" style="display:none;width:100%;max-width:305px;margin-top:4px;padding:6px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:0.62rem;text-align:left;max-height:92px;overflow-y:auto"></div>`;
+        const cluesBox = el.querySelector('#cwClues');
+        if (cluesBox) cluesBox.scrollTop = 0;
+        const setCwFont = v => {
+          state.fontScale = Math.min(130, Math.max(85, v));
+          applyDisplaySettings();
+          saveState();
+          const fv = el.querySelector('#cwFVal');
+          if (fv) fv.textContent = `${state.fontScale}%`;
+        };
+        el.querySelector('#cwFDec').onclick = () => { sfxTap(); setCwFont((state.fontScale || 100) - 5); };
+        el.querySelector('#cwFInc').onclick = () => { sfxTap(); setCwFont((state.fontScale || 100) + 5); };
         const cwG = el.querySelector('#cwG');
         for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
           const isBlank = ans[r][c] === ''; const cell = document.createElement('button');
