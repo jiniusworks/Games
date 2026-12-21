@@ -351,7 +351,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'brainworks_v3';
+const STORAGE_KEY = 'focuspop_v3';
 const MAX_LEVEL = 10;
 const ROUNDS_PER_LEVEL = 3;
 const CAT_COLORS = {
@@ -392,7 +392,7 @@ let activeTimers = [], levelTimerIv = null, toastTimer = null;
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('focuspop_v3');
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const s = Object.assign(defaultState(), JSON.parse(raw));
     const t = todayStr();
