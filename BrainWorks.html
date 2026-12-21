@@ -249,7 +249,6 @@
     background: #f8fafc; font-weight: 800; font-size: 0.9rem; cursor: pointer;
   }
   .tamil-key:active { background: #e0e7ff; transform: scale(0.92); }
-  .theme-chip-row { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-bottom: 6px; }
   .cw-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; width: 100%; max-width: 280px; margin: 4px auto; }
   .cw-cell {
     aspect-ratio: 1 / 1; border-radius: 3px; border: 1px solid var(--border);
@@ -352,7 +351,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'focuspop_v3';
+const STORAGE_KEY = 'brainworks_v3';
 const MAX_LEVEL = 10;
 const ROUNDS_PER_LEVEL = 3;
 const CAT_COLORS = {
@@ -393,7 +392,7 @@ let activeTimers = [], levelTimerIv = null, toastTimer = null;
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('focuspop_v3');
     if (!raw) return defaultState();
     const s = Object.assign(defaultState(), JSON.parse(raw));
     const t = todayStr();
@@ -1067,7 +1066,6 @@ const GAMES = [
       });
       const grid = Array.from({ length: cfg.rows }, () => Array(cfg.cols).fill(-1)); let sel = 0;
       const render = () => {
-        const usedAll = pieces.every(p => p.placed);
         el.innerHTML = `<div class="sub-hint" style="margin-bottom:5px">Fit all <b>${pieces.length} asymmetric blocks</b> into the silhouette</div><div class="grid-board" id="bfG" style="grid-template-columns:repeat(${cfg.cols},1fr);max-width:${cfg.cols===4?185:225}px;aspect-ratio:${cfg.cols}/${cfg.rows};margin-bottom:7px"></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center" id="bfTray"></div><button class="btn btn-soft btn-sm" id="bfReset" style="margin-top:6px">Reset Pieces</button>`;
         const gEl = el.querySelector('#bfG');
         for (let r = 0; r < cfg.rows; r++) for (let c = 0; c < cfg.cols; c++) {
